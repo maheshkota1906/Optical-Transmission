@@ -2668,8 +2668,14 @@
       const registeredRoots = new Set(level.products.map((product) => product.modelRoot));
       model.traverse((rackNode) => {
         if (compactNodeName(rackNode.name) !== 'dcnrack42u') return;
+        // Cache mesh-bearing ancestors in one pass; avoid repeated full subtree scans.
+        const meshBearingNodes = new Set();
         rackNode.traverse((node) => {
-          if (node === rackNode || !this.hasMesh(node) || registeredRoots.has(node)) return;
+          if (!node.isMesh) return;
+          for (let parent = node; parent && parent !== rackNode; parent = parent.parent) meshBearingNodes.add(parent);
+        });
+        rackNode.traverse((node) => {
+          if (node === rackNode || !meshBearingNodes.has(node) || registeredRoots.has(node)) return;
           const spec = dcnChildSpecs.find((item) => compactNodeName(node.name) === item.key);
           if (!spec) return;
           this.registerProduct(level, node, {
@@ -3054,11 +3060,14 @@
       this.savedWalkState.yaw = this.cameraYaw;
       this.savedWalkState.pitch = this.cameraPitch;
 
+      // Skip per-mesh tint and duplicate outline generation for the full DCN rack.
+      // Its child devices remain separately selectable and can keep normal highlighting.
+      const isLargeDcnRack = assetKey === 'dcnrack42u';
       this.snapshotRestPose(product);
       this.setupAtsDoorAnimation(productRoot);
       this.spin = { target: productRoot.rotation.y, vel: 0, last: 0, touching: false };
       this.updateInspectorUI(product);
-      if (productRoot.userData.isAtsCabinet) {
+      if (isLargeDcnRack || productRoot.userData.isAtsCabinet) {
         // ATS is inspectable without the orange outline/tint obscuring the door motion.
         this.hideFocusOutline = true;
         this.setOutlineRoot(null);
