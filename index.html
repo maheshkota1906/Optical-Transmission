@@ -4736,7 +4736,7 @@
       // descendant can stall the main walkthrough. It has no product photo,
       // so keep the preview area hidden instead of cloning the whole rack.
       const selectedName = String(this.selectedProduct.name || root.name || '');
-      if (/^dcn[ _-]*rack[ _-]*\\(?[ _-]*42u\\)?$/i.test(selectedName.trim()) ||
+      if (/^dcn[ _-]*rack[ _-]*\(?[ _-]*42u\)?$/i.test(selectedName.trim()) ||
           String(this.selectedProduct.id || '').toLowerCase() === 'dcn-rack-42u') {
         if (this.preview) this.preview.active = false;
         if (this.ui && this.ui.slideshow) {
