@@ -3035,12 +3035,16 @@
         const canonical = assetNameAliases[key] || key;
         return knownDescriptionKeys.has(canonical) ? canonical : '';
       };
-      const hierarchyKeys = [];
-      productRoot.traverse((node) => {
-        const key = resolveDescriptionKey(node.name);
-        if (key) hierarchyKeys.push(key);
-      });
-      const assetKey = [...hierarchyKeys, ...assetKeys.map(resolveDescriptionKey)].find(Boolean) || '';
+      // Resolve the selected root first. A DCN rack can contain a very large
+      // hierarchy, and its own name already identifies the correct description.
+      const directAssetKey = assetKeys.map(resolveDescriptionKey).find(Boolean) || '';
+      let assetKey = directAssetKey;
+      if (!assetKey) {
+        productRoot.traverse((node) => {
+          if (assetKey) return;
+          assetKey = resolveDescriptionKey(node.name);
+        });
+      }
       const arabicDescription = descriptions[assetKey];
       const englishDescription = englishDescriptions[assetKey];
       product.descriptionArabic = arabicDescription || 'هذا أحد مكونات موقع الاتصالات. راجع مخططات الموقع وتعليمات الشركة المصنّعة، واتبع إجراءات السلامة المعتمدة قبل التعامل مع هذا المكوّن.';
@@ -3064,7 +3068,9 @@
       // Its child devices remain separately selectable and can keep normal highlighting.
       const isLargeDcnRack = assetKey === 'dcnrack42u';
       this.snapshotRestPose(product);
-      this.setupAtsDoorAnimation(productRoot);
+      // ATS door discovery traverses the entire selected hierarchy; the DCN rack
+      // has no ATS doors, so skip that unrelated full-tree scan.
+      if (!isLargeDcnRack) this.setupAtsDoorAnimation(productRoot);
       this.spin = { target: productRoot.rotation.y, vel: 0, last: 0, touching: false };
       this.updateInspectorUI(product);
       if (isLargeDcnRack || productRoot.userData.isAtsCabinet) {
