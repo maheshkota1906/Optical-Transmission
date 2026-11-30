@@ -290,15 +290,7 @@
     #start-page .cat:hover { transform: translateY(-4px); background: rgba(255,255,255,.14); }
     #start-page .academy-rule::after { content:''; position:absolute; inset:0; border-radius:9999px; background:linear-gradient(90deg,transparent,rgba(120,220,255,.5),transparent); background-size:40% 100%; background-repeat:no-repeat; animation: pshine 3.2s ease-in-out infinite; }
     @keyframes pshine { from { background-position: -50% 0; } to { background-position: 150% 0; } }
-/* Guided tower-climb training demo */
-    #guided-climb-toggle{position:fixed;left:1rem;top:5.2rem;z-index:45;background:#f45113;color:#111;border:1px solid #ff7b42;padding:.7rem .9rem;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 24px #0008}
-    #guided-climb{position:fixed;z-index:44;left:1rem;top:8.4rem;bottom:1rem;width:min(300px,calc(100vw - 2rem));display:none;grid-template-rows:auto 1fr auto;background:#0e1012;color:#e8edf3;border:1px solid #34383c;box-shadow:0 20px 70px #0009;font-family:Inter,sans-serif}
-    #guided-climb.open{display:grid}
-    .gc-head{padding:1rem 1rem .8rem;border-bottom:1px solid #2c3034}.gc-eyebrow{font:9px monospace;letter-spacing:.25em;color:#f45113;text-transform:uppercase}.gc-title{font-size:19px;font-weight:700;margin:.45rem 0}.gc-sub{font-size:11px;line-height:1.5;color:#a8b0ba}
-    #gc-stage-list{overflow:auto;padding:.5rem}.gc-stage{display:flex;gap:.65rem;width:100%;text-align:left;padding:.7rem .6rem;border:1px solid transparent;border-bottom-color:#292d31;background:transparent;color:#c5cbd2;cursor:pointer}.gc-stage:hover{background:#1a1d20}.gc-stage.active{background:#2a190f;border-color:#643018;color:white}.gc-num{width:23px;height:23px;flex:none;border:1px solid #444b52;display:grid;place-items:center;font:11px monospace}.gc-stage.active .gc-num{border-color:#f45113;color:#ff6a2e}.gc-stage strong{display:block;font-size:11px;font-weight:600;line-height:1.35}.gc-stage small{display:block;color:#9ba4ae;font:9px monospace;letter-spacing:.12em;margin-top:.25rem}
-    #gc-detail{border-top:1px solid #34383c;padding:.85rem 1rem;background:#131619;max-height:48%;overflow:auto}.gc-detail-kicker{font:9px monospace;letter-spacing:.18em;color:#f45113;text-transform:uppercase}.gc-detail-title{font-size:15px;font-weight:700;margin:.35rem 0}.gc-detail-copy{font-size:11px;line-height:1.5;color:#bdc4cc}.gc-checks{display:grid;gap:.4rem;margin:.7rem 0}.gc-check{display:flex;align-items:flex-start;gap:.45rem;font-size:10px;line-height:1.4;color:#e1e5e9}.gc-check input{accent-color:#f45113;margin-top:2px}.gc-warning{font-size:9px;color:#f7b99b;line-height:1.4;margin:.45rem 0}.gc-actions{display:flex;gap:.5rem}.gc-action{flex:1;padding:.55rem .45rem;font-size:10px;font-weight:700;border:1px solid #454b51;background:#202428;color:#fff;cursor:pointer}.gc-action.primary{background:#f45113;color:#111;border-color:#f45113}.gc-action:disabled{opacity:.35;cursor:not-allowed}
-    @media(max-width:640px){#guided-climb-toggle{top:auto;bottom:1rem;left:1rem}#guided-climb{top:4.7rem;bottom:4.4rem;width:min(290px,calc(100vw - 2rem))}}
-  </style>
+</style>
 
 
 </head>
@@ -369,17 +361,6 @@
       </button>
     </div>
   </header>
-
-  <button id="guided-climb-toggle" type="button" aria-expanded="false"><i class="fa-solid fa-person-hiking"></i> Guided climb · 7 stages</button>
-  <aside id="guided-climb" aria-label="Guided climb and safety drill">
-    <div class="gc-head">
-      <div class="gc-eyebrow">Mode 02 · Guided ascent</div>
-      <div class="gc-title">Guided climb &amp; safety drill</div>
-      <div class="gc-sub">Seven stages from the gate to descent. Review each briefing and sign off the checks to unlock the next stage.</div>
-    </div>
-    <nav id="gc-stage-list" aria-label="Climb stages"></nav>
-    <section id="gc-detail" aria-live="polite"></section>
-  </aside>
 
   <!-- Floating Controls Toast -->
   <div id="walkthrough-hint" class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 glass-panel px-4 py-1.5 rounded-full text-xs text-neutral-700 pointer-events-none opacity-0 transition-opacity duration-300 flex items-center gap-2">
@@ -5387,67 +5368,10 @@
     }
   }
 
-  // Guided climb demo: interactive training content and local sign-off progression.
-  const initGuidedClimb = () => {
-    const toggle = document.getElementById('guided-climb-toggle');
-    const panel = document.getElementById('guided-climb');
-    const list = document.getElementById('gc-stage-list');
-    const detail = document.getElementById('gc-detail');
-    if (!toggle || !panel || !list || !detail) return;
-    const stages = [
-      {title:'Toolbox talk & permit',height:'0 M',kicker:'Stage 01 · Before entry',summary:'Confirm the task, scope, crew roles, permit status and emergency arrangements before approaching the tower.',hazards:'Unclear work scope, unauthorized access, weather changes, poor communication.',checks:['Task briefing and roles understood','Work permit and site authorization verified','Emergency contacts and rescue plan reviewed']},
-      {title:'PPE & pre-climb kit check',height:'0 M',kicker:'Stage 02 · Personal protection',summary:'Inspect the required PPE and climbing kit before use. Remove damaged or out-of-date equipment from service.',hazards:'Damaged harness webbing, faulty connectors, missing helmet chin strap, unsuitable footwear.',checks:['Helmet, chin strap, footwear and required PPE checked','Harness, lanyard and connectors inspected','Inspection records and equipment suitability confirmed']},
-      {title:'Compound entry & site isolation',height:'0 M',kicker:'Stage 03 · Secure the work area',summary:'Control access to the compound and establish an exclusion zone before any work at height begins.',hazards:'Public entering the work zone, vehicle movement, dropped objects, nearby electrical hazards.',checks:['Site access authorization confirmed','Barriers and warning signage placed','Exclusion zone and ground-level roles agreed']},
-      {title:'Base & ground inspection',height:'0–2 M',kicker:'Stage 04 · Inspect before ascent',summary:'Check the visible tower base, ladder condition, footing and surrounding area. Stop if damage or unsafe conditions are found.',hazards:'Loose fixings, corrosion, unstable footing, overhead services, trip hazards.',checks:['Base structure and visible fixings checked','Ladder and access route visually inspected','Weather and surrounding hazards assessed']},
-      {title:'Pre-climb test & connection',height:'1.5 M',kicker:'Stage 05 · Connect and verify',summary:'Follow the approved site procedure for harness fit, fall-arrest connection and equipment checks before climbing.',hazards:'Incorrect attachment, incompatible equipment, slack or damaged connection, missing buddy check.',checks:['Harness fit and adjustment verified by trained personnel','Approved fall-protection connection checked','Buddy check and rescue readiness confirmed']},
-      {title:'Climb to the 12 m platform',height:'12 M',kicker:'Stage 06 · Controlled ascent',summary:'Ascend only with authorization, using the installed access system and the approved fall-protection method.',hazards:'Fall from height, fatigue, dropped tools, changing weather, unsafe transitions.',checks:['Climber authorization and equipment connection confirmed','Three points of contact maintained where applicable','Tools secured and communication maintained']},
-      {title:'Top level work & descent',height:'36–43 M',kicker:'Stage 07 · Work and return safely',summary:'At the work level, maintain fall protection and tool control. Complete the approved descent and close out the work area.',hazards:'Unprotected edges, dropped objects, fatigue, wind exposure, unsafe disconnection during descent.',checks:['Platform and work-position controls confirmed','Tools and materials secured against falling','Descent, headcount and site close-out completed']}
-    ];
-    let active = 0;
-    const signed = new Set();
-    const checks = stages.map(() => new Set());
-    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const unlocked = i => i === 0 || signed.has(i - 1);
-    const renderList = () => {
-      list.innerHTML = stages.map((s,i) => {
-        const done = signed.has(i);
-        return '<button type="button" class="gc-stage '+(i===active?'active':'')+'" data-stage="'+i+'" '+(!unlocked(i)?'disabled':'')+'><span class="gc-num">'+(done?'✓':i+1)+'</span><span><strong>'+escapeHtml(s.title)+'</strong><small>'+escapeHtml(s.height)+(done?' · SIGNED OFF':'')+'</small></span></button>';
-      }).join('');
-      list.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => { active = Number(b.dataset.stage); render(); }));
-    };
-    const renderDetail = () => {
-      const s = stages[active], checked = checks[active];
-      const allChecked = checked.size === s.checks.length;
-      detail.innerHTML = '<div class="gc-detail-kicker">'+escapeHtml(s.kicker)+'</div>'+
-        '<div class="gc-detail-title">'+escapeHtml(s.title)+'</div>'+
-        '<p class="gc-detail-copy">'+escapeHtml(s.summary)+'</p>'+
-        '<p class="gc-warning"><strong>Hazards to discuss:</strong> '+escapeHtml(s.hazards)+'</p>'+
-        '<div class="gc-checks">'+s.checks.map((c,i)=>'<label class="gc-check"><input type="checkbox" data-check="'+i+'" '+(checked.has(i)?'checked':'')+' '+(signed.has(active)?'disabled':'')+'><span>'+escapeHtml(c)+'</span></label>').join('')+'</div>'+
-        '<p class="gc-warning">Training demo only. Use your approved site-specific risk assessment, permit and rescue procedure.</p>'+
-        '<div class="gc-actions"><button type="button" class="gc-action" id="gc-prev" '+(active===0?'disabled':'')+'>Previous</button>'+
-        '<button type="button" class="gc-action primary" id="gc-sign" '+(!allChecked||signed.has(active)?'disabled':'')+'>'+(signed.has(active)?'Signed off ✓':'Sign off stage')+'</button></div>'+
-        (signed.has(active)&&active<stages.length-1?'<button type="button" class="gc-action primary" id="gc-next" style="width:100%;margin-top:.45rem">Continue to next stage →</button>':'')+
-        (signed.size===stages.length?'<p class="gc-detail-copy" style="margin-top:.6rem;color:#a7f3d0">All seven demo stages signed off. Review the site procedure with your supervisor before real work.</p>':'');
-      detail.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',()=>{
-        const idx=Number(el.dataset.check); el.checked?checked.add(idx):checked.delete(idx); renderDetail();
-      }));
-      const prev=document.getElementById('gc-prev'); if(prev) prev.onclick=()=>{active=Math.max(0,active-1);render();};
-      const sign=document.getElementById('gc-sign'); if(sign) sign.onclick=()=>{if(checked.size===s.checks.length){signed.add(active);renderList();renderDetail();}};
-      const next=document.getElementById('gc-next'); if(next) next.onclick=()=>{active=Math.min(stages.length-1,active+1);render();};
-    };
-    const render = () => { renderList(); renderDetail(); };
-    toggle.addEventListener('click',()=>{
-      const open=panel.classList.toggle('open');
-      toggle.setAttribute('aria-expanded',String(open));
-      toggle.innerHTML=open?'<i class="fa-solid fa-xmark"></i> Close guided climb':'<i class="fa-solid fa-person-hiking"></i> Guided climb · 7 stages';
-      if(open) render();
-    });
-    render();
-  };
+
 
   // Boot Application
   window.addEventListener('DOMContentLoaded', () => {
-    initGuidedClimb();
     window.app = new WalkthroughApp();
   });
   </script>
