@@ -5557,14 +5557,14 @@
      /* Clickable site markers sit directly over the AQ and HA labels in the map artwork. */
      .ots-map-art{position:fixed;z-index:0;inset:0;width:100vw;height:100svh;aspect-ratio:auto;transform:none;pointer-events:none}
      .ots-map-art .ots-map-image{display:block;width:100%;height:100%;min-height:100svh;object-fit:cover;object-position:center;background:#061522}
-     .ots-location-hit{position:fixed;z-index:75;top:57%;width:auto;min-width:112px;min-height:48px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 16px;border:1px solid rgba(89,220,255,.9);border-radius:12px;background:rgba(3,25,43,.88);color:#eafaff;font:800 13px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;pointer-events:auto;touch-action:manipulation;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 20px rgba(0,190,255,.18);transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
-     .ots-location-hit:before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#54e3ff;box-shadow:0 0 12px #20d9ff}
+     .ots-location-hit{position:fixed;z-index:75;top:57%;width:clamp(142px,10vw,168px);min-width:142px;min-height:56px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border:1.5px solid rgba(89,220,255,.98);border-radius:13px;background:rgba(2,20,35,.99);color:#eafaff;font:800 14px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 22px rgba(0,190,255,.24);isolation:isolate;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+     .ots-location-hit:before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#54e3ff;box-shadow:0 0 12px #20d9ff}
      .ots-location-aq{left:16%}
      .ots-location-ha{left:84%}
-     .ots-location-hit:hover{transform:translate(-50%,-50%) translateY(-3px);border-color:#fff;background:rgba(4,63,87,.95);box-shadow:0 12px 32px rgba(0,0,0,.42),0 0 30px rgba(0,210,255,.5)}
+     .ots-location-hit:hover{transform:translate(-50%,-50%) translateY(-3px);border-color:#fff;background:rgba(2,20,35,1);box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 30px rgba(0,210,255,.55)}
      .ots-location-hit:focus-visible{outline:3px solid #fff;outline-offset:4px}
      .ots-location-hit:active{transform:translate(-50%,-50%) scale(.96)}
-     @media(max-width:620px){.ots-location-hit{min-width:92px;min-height:42px;padding:9px 11px;font-size:11px;top:58%}.ots-location-aq{left:16%}.ots-location-ha{left:84%}}
+     @media(max-width:620px){.ots-location-hit{width:132px;min-width:132px;min-height:50px;padding:11px 14px;font-size:12px;top:58%}.ots-location-aq{left:16%}.ots-location-ha{left:84%}}
 
   </style>
 
@@ -5596,8 +5596,8 @@
           </g>
         </svg>
       </div>
-      <button class="ots-location-hit ots-location-aq" type="button" data-optical-site="AQ" aria-label="Open AQ Site" title="Open AQ Site">AQ SITE <span aria-hidden="true">→</span></button>
-      <button class="ots-location-hit ots-location-ha" type="button" data-optical-site="HA" aria-label="Open HA Site" title="Open HA Site">HA SITE <span aria-hidden="true">→</span></button>
+      <button class="ots-location-hit ots-location-aq" type="button" data-optical-site="AQ" aria-label="Open AQ Site">AQ SITE <span aria-hidden="true">→</span></button>
+      <button class="ots-location-hit ots-location-ha" type="button" data-optical-site="HA" aria-label="Open HA Site">HA SITE <span aria-hidden="true">→</span></button>
       <aside id="ots-link-info" class="ots-link-info" aria-live="polite" hidden>
         <button type="button" id="ots-link-close" class="ots-link-close" aria-label="Close route details">×</button>
         <div class="ots-link-kicker" id="ots-link-kicker">NETWORK ROUTE</div>
