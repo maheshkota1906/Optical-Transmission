@@ -4730,6 +4730,22 @@
     showPreview() {
       const root = this.selectedProduct && this.selectedProduct.modelRoot;
       if (!root) return;
+
+      // The DCN rack is a very dense GLB hierarchy. Cloning the complete rack
+      // into the separate preview renderer and calculating a Box3 for every
+      // descendant can stall the main walkthrough. It has no product photo,
+      // so keep the preview area hidden instead of cloning the whole rack.
+      const selectedName = String(this.selectedProduct.name || root.name || '');
+      if (/^dcn[ _-]*rack[ _-]*\\(?[ _-]*42u\\)?$/i.test(selectedName.trim()) ||
+          String(this.selectedProduct.id || '').toLowerCase() === 'dcn-rack-42u') {
+        if (this.preview) this.preview.active = false;
+        if (this.ui && this.ui.slideshow) {
+          this.ui.slideshow.classList.remove('preview-on');
+          this.ui.slideshow.classList.add('hidden');
+        }
+        return;
+      }
+
       if (!this.preview) this.initPreview();
       const P = this.preview, ui = this.ui;
       ui.slideshow.classList.remove('hidden'); ui.slideshow.classList.add('preview-on');
