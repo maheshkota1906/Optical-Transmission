@@ -5582,14 +5582,14 @@
           <path class="ots-route-hit" data-route="primary" d="M331 507 L475 436 L645 365 L955 365 L1275 450 L1420 522" tabindex="0" role="button" aria-label="Primary optical transmission link: show description and audio"></path>
           <path class="ots-route-hit" data-route="backup" d="M414 548 L586 601 L868 566 L1143 599 L1294 568 L1420 522" tabindex="0" role="button" aria-label="Backup protection link: show description and audio"></path>
           <g class="ots-flow-packets ots-flow-primary" aria-hidden="true">
-            <circle r="9"><animateMotion dur="5.5s" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-primary-motion-path"/></animateMotion></circle>
-            <circle r="6"><animateMotion dur="5.5s" begin="-1.83s" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-primary-motion-path"/></animateMotion></circle>
-            <circle r="4.5"><animateMotion dur="5.5s" begin="-3.66s" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-primary-motion-path"/></animateMotion></circle>
+            <circle r="9"><animateMotion dur="5.5s" begin="indefinite" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-primary-motion-path"/></animateMotion></circle>
+            <circle r="6"><animateMotion dur="5.5s" begin="indefinite" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-primary-motion-path"/></animateMotion></circle>
+            <circle r="4.5"><animateMotion dur="5.5s" begin="indefinite" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-primary-motion-path"/></animateMotion></circle>
           </g>
           <g class="ots-flow-packets ots-flow-backup" aria-hidden="true">
-            <circle r="9"><animateMotion dur="6.4s" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-backup-motion-path"/></animateMotion></circle>
-            <circle r="6"><animateMotion dur="6.4s" begin="-2.13s" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-backup-motion-path"/></animateMotion></circle>
-            <circle r="4.5"><animateMotion dur="6.4s" begin="-4.26s" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-backup-motion-path"/></animateMotion></circle>
+            <circle r="9"><animateMotion dur="6.4s" begin="indefinite" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-backup-motion-path"/></animateMotion></circle>
+            <circle r="6"><animateMotion dur="6.4s" begin="indefinite" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-backup-motion-path"/></animateMotion></circle>
+            <circle r="4.5"><animateMotion dur="6.4s" begin="indefinite" repeatCount="indefinite" calcMode="paced"><mpath href="#ots-backup-motion-path"/></animateMotion></circle>
           </g>
         </svg>
         <div class="ots-map-caption"><span>Network site selection map</span><span>Choose one location below</span></div>
@@ -5623,6 +5623,7 @@
         event.stopImmediatePropagation();
         siteScreen.classList.add('is-open');
         siteScreen.setAttribute('aria-hidden', 'false');
+        restartSiteRouteAnimations();
       }, true);
 
       const routeInfo = document.getElementById('ots-link-info');
@@ -5631,6 +5632,19 @@
       const routeKicker = document.getElementById('ots-link-kicker');
       const routeSvg = siteScreen.querySelector('.ots-link-hotspots');
       const routePaths = [...siteScreen.querySelectorAll('.ots-route-hit')];
+      // Restart every route packet from the first AQ-side node whenever Site Selection opens.
+      function restartSiteRouteAnimations() {
+        if (!routeSvg) return;
+        routeSvg.pauseAnimations();
+        routeSvg.setCurrentTime(0);
+        routeSvg.unpauseAnimations();
+        const motions = [...routeSvg.querySelectorAll('.ots-flow-packets animateMotion')];
+        motions.forEach((motion, index) => {
+          const packetIndex = index % 3;
+          const stagger = packetIndex === 0 ? 0 : packetIndex === 1 ? 1.83 : 3.66;
+          motion.beginElementAt(stagger);
+        });
+      }
       const routeCopy = {
         primary: {
           kicker: 'BLUE ROUTE · PRIMARY PATH',
