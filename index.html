@@ -362,6 +362,8 @@
     </div>
   </header>
 
+  <button id="site-switch-button" type="button" hidden>GO TO HA SITE <span aria-hidden="true">→</span></button>
+
   <!-- Floating Controls Toast -->
   <div id="walkthrough-hint" class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 glass-panel px-4 py-1.5 rounded-full text-xs text-neutral-700 pointer-events-none opacity-0 transition-opacity duration-300 flex items-center gap-2">
     <i class="fa-solid fa-compass text-neutral-500"></i>
@@ -1996,6 +1998,10 @@
           const startPage=document.getElementById('start-page');if(startPage){startPage.classList.add('opacity-0');startPage.style.pointerEvents='none';setTimeout(()=>{startPage.style.display='none';},400);}
           const siteScreen=document.getElementById('site-selection-screen');if(siteScreen){siteScreen.classList.remove('is-open');siteScreen.setAttribute('aria-hidden','true');}
           const roomScreen=document.getElementById('room-selection-screen');if(roomScreen){roomScreen.classList.remove('is-open');roomScreen.setAttribute('aria-hidden','true');}
+          window.selectedOpticalSite = code;
+          document.documentElement.dataset.opticalSite = code.toLowerCase();
+          const siteSwitchButton = document.getElementById('site-switch-button');
+          if(siteSwitchButton){siteSwitchButton.innerHTML = code === 'AQ' ? 'GO TO HA SITE <span aria-hidden="true">→</span>' : 'GO TO AQ SITE <span aria-hidden="true">→</span>'; siteSwitchButton.hidden = false;}
           if(!this.isTouchCapableDevice&&this.pointerControls)this.pointerControls.lock();
           return this.currentLevel;
         }
@@ -5377,6 +5383,14 @@
   </script>
   <script src="client-ui-bridge.js?v=2" defer></script>
 
+  <style>
+    #site-switch-button{position:fixed;left:1rem;top:5.2rem;z-index:46;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:168px;min-height:48px;padding:.75rem 1rem;border:1px solid rgba(75,211,255,.95);border-radius:10px;background:rgba(3,27,44,.97);color:#eafaff;font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 8px 24px #0008,0 0 18px rgba(0,190,255,.18);cursor:pointer;backdrop-filter:blur(8px)}
+    #site-switch-button[hidden]{display:none!important}
+    #site-switch-button:hover{background:#08415b;border-color:#fff;box-shadow:0 10px 28px #0009,0 0 24px rgba(0,190,255,.42)}
+    #site-switch-button:disabled{opacity:.65;cursor:wait}
+    @media(max-width:640px){#site-switch-button{top:auto;bottom:1rem;left:1rem;min-width:150px;min-height:44px}}
+  </style>
+
   <!-- Optical Transmission site selection screen -->
   <style>
     #site-selection-screen{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;background:radial-gradient(circle at 15% 10%,rgba(0,190,255,.18),transparent 32%),linear-gradient(135deg,#06111d 0%,#0a1d2b 55%,#07111c 100%);color:#eef8ff;font-family:Inter,sans-serif}
@@ -5651,6 +5665,20 @@
         else window.speechSynthesis.pause();
       });
       document.getElementById('ots-audio-stop')?.addEventListener('click', stopNarration);
+
+      const siteSwitchButton = document.getElementById('site-switch-button');
+      siteSwitchButton?.addEventListener('click', async () => {
+        const currentSite = document.documentElement.dataset.opticalSite || window.selectedOpticalSite || 'AQ';
+        const targetSite = currentSite === 'AQ' ? 'HA' : 'AQ';
+        const app = window.app;
+        if (!app || typeof app.openOpticalSampleRoom !== 'function') return;
+        siteSwitchButton.disabled = true;
+        try {
+          await app.openOpticalSampleRoom(targetSite, targetSite === 'HA' ? 'server' : 'optical');
+        } finally {
+          siteSwitchButton.disabled = false;
+        }
+      });
 
       siteScreen.querySelectorAll('[data-optical-site]').forEach(button => {
         button.addEventListener('click', async () => {
