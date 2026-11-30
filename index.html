@@ -5547,6 +5547,17 @@
     .ots-audio-controls button:first-child{background:#14b9e8;color:#041722;border-color:#14b9e8}
     .ots-link-info .ots-audio-note{font-size:9px;color:#7f9fb1;margin-top:10px}
     @media(max-width:620px){.ots-link-info{top:110px;right:12px;left:12px;width:auto;padding:15px}.ots-link-info h3{font-size:19px}}
+     /* Clickable site markers sit directly over the AQ and HA labels in the map artwork. */
+     .ots-map-art{position:absolute;z-index:4;left:0;top:50%;width:100%;aspect-ratio:1918/449;transform:translateY(-50%);pointer-events:none}
+     .ots-map-art .ots-map-image{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;background:transparent}
+     .ots-location-hit{position:absolute;top:41.5%;width:8.8%;height:18%;transform:translate(-50%,-50%);padding:0;border:2px solid transparent;border-radius:12px;background:transparent;color:transparent;cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+     .ots-location-aq{left:15.7%}
+     .ots-location-ha{left:85.0%;top:46.5%}
+     .ots-location-hit:hover{border-color:rgba(80,225,255,.95);background:rgba(0,190,255,.12);box-shadow:0 0 0 5px rgba(0,195,255,.12),0 0 28px rgba(0,210,255,.55)}
+     .ots-location-hit:focus-visible{outline:3px solid #fff;border-color:#48cfff;box-shadow:0 0 0 6px rgba(0,190,255,.3)}
+     .ots-location-hit:active{background:rgba(0,190,255,.25);transform:translate(-50%,-50%) scale(.96)}
+     @media(max-width:620px){.ots-location-hit{width:12%;height:20%;border-radius:8px}.ots-location-aq{left:15.7%}.ots-location-ha{left:85%;top:46.5%}}
+
   </style>
 
   <section id="site-selection-screen" aria-label="Optical Transmission site selection" aria-hidden="true">
@@ -5557,7 +5568,11 @@
         <p>Choose the Optical Transmission location you want to explore. Select AQ or HA to enter its 3D environment.</p>
       </div>
       <div class="ots-map-frame">
-        <img class="ots-map-image" src="https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/Neon%20Mountain%20Network%20Site%20Selection.png" alt="Neon Mountain Network Site Selection map showing the AQ and HA network sites" loading="eager">
+        <div class="ots-map-art" aria-label="AQ and HA network site locations">
+          <img class="ots-map-image" src="https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/Neon%20Mountain%20Network%20Site%20Selection.png" alt="Network map showing the AQ site on the left and HA site on the right" loading="eager">
+          <button class="ots-location-hit ots-location-aq" type="button" data-optical-site="AQ" aria-label="Open AQ Site" title="Open AQ Site"></button>
+          <button class="ots-location-hit ots-location-ha" type="button" data-optical-site="HA" aria-label="Open HA Site" title="Open HA Site"></button>
+        </div>
         <svg class="ots-link-hotspots" viewBox="0 0 1750 875" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Interactive network routes">
           <defs>
             <path id="ots-primary-motion-path" d="M331 507 L475 436 L645 365 L955 365 L1275 450 L1420 522"/>
@@ -5590,15 +5605,6 @@
         </div>
         <p class="ots-audio-note">Audio narration uses your browser's text-to-speech voice.</p>
       </aside>
-      <div class="ots-choice-label">Choose a destination</div>
-      <div class="ots-site-grid">
-        <button class="ots-site-button" type="button" data-optical-site="AQ" aria-label="Enter AQ site">
-          <span class="ots-site-code">AQ</span><span class="ots-site-copy"><strong>AQ Site</strong><small>Open the AQ Optical Transmission environment</small></span><span class="ots-site-arrow" aria-hidden="true">→</span>
-        </button>
-        <button class="ots-site-button" type="button" data-optical-site="HA" aria-label="Enter HA site">
-          <span class="ots-site-code">HA</span><span class="ots-site-copy"><strong>HA Site</strong><small>Open the HA Optical Transmission environment</small></span><span class="ots-site-arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
       <div class="ots-footer">OPTICAL TRANSMISSION · INTERACTIVE 3D EXPERIENCE</div>
     </div>
   </section>
