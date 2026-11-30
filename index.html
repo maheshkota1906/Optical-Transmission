@@ -1982,7 +1982,8 @@
       const plaque = new THREE.Group();
       plaque.name = 'OpticalTransmission_' + site + '_Site_Identification_Plaque';
       const y = modelBounds.min.y + Math.min(2.25, Math.max(1.65, size.y * 0.62));
-      const inset = Math.max(0.035, Math.min(size.x, size.z) * 0.004);
+      // Keep the sign face clearly outside the wall mesh so it cannot be hidden by wall thickness.
+      const inset = Math.max(0.22, Math.min(size.x, size.z) * 0.008);
       let x = THREE.MathUtils.clamp(spawn.x, modelBounds.min.x + plaqueWidth * 0.65, modelBounds.max.x - plaqueWidth * 0.65);
       let z = THREE.MathUtils.clamp(spawn.z, modelBounds.min.z + plaqueWidth * 0.65, modelBounds.max.z - plaqueWidth * 0.65);
       let yaw = 0;
@@ -5752,14 +5753,33 @@
       document.getElementById('ots-audio-stop')?.addEventListener('click', stopNarration);
 
       const siteSwitchButton = document.getElementById('site-switch-button');
-      siteSwitchButton?.addEventListener('click', async () => {
-        const currentSite = document.documentElement.dataset.opticalSite || window.selectedOpticalSite || 'AQ';
+      siteSwitchButton?.addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const currentSite = (document.documentElement.dataset.opticalSite || window.selectedOpticalSite || 'AQ').toUpperCase();
         const targetSite = currentSite === 'AQ' ? 'HA' : 'AQ';
         const app = window.app;
-        if (!app || typeof app.openOpticalSampleRoom !== 'function') return;
+        if (!app || typeof app.openOpticalSampleRoom !== 'function') {
+          console.error('[Optical Transmission] Site switch unavailable: walkthrough app is not ready.');
+          return;
+        }
+        const previousLabel = siteSwitchButton.innerHTML;
+        const hud = document.getElementById('site-identity-hud');
+        const hudCode = document.getElementById('site-identity-code');
         siteSwitchButton.disabled = true;
+        siteSwitchButton.innerHTML = 'LOADING ' + targetSite + ' SITE…';
         try {
-          await app.openOpticalSampleRoom(targetSite, targetSite === 'HA' ? 'server' : 'optical');
+          const loadedLevel = await app.openOpticalSampleRoom(targetSite, targetSite === 'HA' ? 'server' : 'optical');
+          if (!loadedLevel || document.documentElement.dataset.opticalSite !== targetSite.toLowerCase()) {
+            throw new Error('The ' + targetSite + ' site did not finish loading.');
+          }
+          if (hudCode) hudCode.textContent = targetSite + ' SITE';
+          if (hud) hud.hidden = false;
+        } catch (error) {
+          console.error('[Optical Transmission] Could not switch sites:', error);
+          siteSwitchButton.innerHTML = previousLabel;
+          if (hudCode) hudCode.textContent = currentSite + ' SITE';
+          alert('Could not open ' + targetSite + ' Site. Please try again.');
         } finally {
           siteSwitchButton.disabled = false;
         }
