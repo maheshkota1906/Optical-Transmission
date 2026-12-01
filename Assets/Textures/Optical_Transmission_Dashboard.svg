@@ -12,6 +12,7 @@
  .panel{fill:url(#panel);stroke:#1689c5;stroke-width:2}.line{stroke:#1b628b;stroke-width:1.5}
  </style>
 </defs>
+<g transform="matrix(0 -0.5625 1.7777778 0 0 900)">
 <rect width="1600" height="900" fill="url(#bg)"/>
 <path d="M0 110H1600M0 164H1600" stroke="#0876a9" stroke-width="2"/>
 <circle cx="62" cy="58" r="34" fill="#082e4c" stroke="#22baf0" stroke-width="2"/><path d="M44 76V51h12V76M60 76V39h14v37M78 76V56h8v20M40 77h52" fill="none" stroke="#68dfff" stroke-width="3"/>
@@ -34,4 +35,5 @@
 <rect x="406" y="696" width="360" height="174" rx="15" class="panel"/><text x="430" y="734" class="title">ENVIRONMENTAL</text><g class="txt"><text x="438" y="784">Room Temperature</text><text x="650" y="784" class="val">23.5 °C</text><text x="438" y="832">Room Humidity</text><text x="650" y="832" class="val">45 %</text></g>
 <rect x="784" y="696" width="360" height="174" rx="15" class="panel"/><text x="808" y="734" class="title">POWER SYSTEM (-48 V DC)</text><g class="txt"><text x="816" y="784">Source A</text><text x="1000" y="784" class="val">-48.3 V</text><text x="816" y="832">Source B</text><text x="1000" y="832" class="val">-48.4 V</text></g>
 <rect x="1162" y="696" width="410" height="174" rx="15" class="panel"/><text x="1186" y="734" class="title">RECENT EVENTS</text><g class="txt"><text x="1190" y="784">18:24  Link AQ ↔ HA : UP</text><text x="1190" y="824">18:10  OSN 9800 M12 : NORMAL</text><text x="1190" y="858">17:56  DPDU A/B : POWER STABLE</text></g>
+</g>
 </svg>
