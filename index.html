@@ -2683,7 +2683,7 @@
       systemScreenTextureLoader.setCrossOrigin('anonymous');
       systemScreenTextureLoader.load(systemScreenTextureUrl, (screenTexture) => {
         screenTexture.encoding = THREE.sRGBEncoding;
-        screenTexture.flipY = false;
+        screenTexture.flipY = true;
         screenTexture.generateMipmaps = true;
         screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
         screenTexture.magFilter = THREE.LinearFilter;
