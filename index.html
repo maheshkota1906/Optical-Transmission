@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11zM7 11l9 5 9-5M16 16v10' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
   
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com" defer></script>
   
   <!-- Google Fonts Outfit & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1495,7 +1495,7 @@
       this.renderer.toneMappingExposure = 0.82;
       this.renderer.outputEncoding = THREE.sRGBEncoding; // correct colour: textures look as authored
       this.scene.environment = buildEnvTexture(this.renderer);
-      this.loadEnvironmentHDRI();
+      // Load the optional photographic HDRI after the primary GLB is interactive.
       this.updateRendererDPR();
       container.appendChild(this.renderer.domElement);
 
@@ -1520,7 +1520,7 @@
       // Real outdoor industrial HDRI: visible sky/background plus image-based reflections.
       // The procedural environment remains active until the HDR file finishes loading.
       if (!THREE.RGBELoader) { console.warn('[HDRI] RGBELoader did not load; using fallback environment.'); return; }
-      const url = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/industrial_sunset_02_4k.hdr';
+      const url = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/industrial_sunset_02_2k.hdr';
       new THREE.RGBELoader().load(url, (texture) => {
         if (!this.renderer || !this.scene) { texture.dispose(); return; }
         texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -2262,6 +2262,13 @@
         this.showLoading('Loading Walkthrough', 'Fetching 3D scene...');
         cfg._auto = true;
         await this.loadFromConfig(cfg, url);
+        // Avoid competing with the 3D scene download/parse during first paint.
+        const enhanceEnvironment = () => this.loadEnvironmentHDRI();
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(enhanceEnvironment, { timeout: 5000 });
+        } else {
+          window.setTimeout(enhanceEnvironment, 1800);
+        }
       } catch (err) {
         console.error('walkthrough.json failed:', err);
         this.hideLoading();
