@@ -3117,7 +3117,7 @@
       descriptions.spareosn9800m12subrack = "شلف M12 مجهز بمجموعة من الكروت الاحتياطية المطابقة لأنواع الكروت العاملة، مثل كروت الخدمة والتكبير والتحكم. يمكن تشغيله لاختبار سلامة الكروت وتحديث برمجياتها قبل الحاجة إليها، فتكون الكرت جاهزاً للتركيب الفوري عند حدوث عطل. ويتماشى ذلك مع متطلب التصميم المرجعي بتوفير احتياطي بنسبة 10%.";
       // Resolve descriptions against every node in the selected GLB hierarchy, not only the registered parent name.
       // Duplicate GLB names such as SM_Tower_1 and SM_Tower_2 reuse the base asset description.
-      const normalizedAssetName = (name) => String(name || '').toLowerCase().trim().replace(/[().]/g, '').replace(/[_-]\d+$/, '').replace(/[ _-]+/g, '');
+      const normalizedAssetName = (name) => String(name || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '').replace(/\d+$/, '');
       const knownDescriptionKeys = new Set([...Object.keys(descriptions), ...Object.keys(englishDescriptions)]);
       // The Unity scene may use friendly display names while the description dictionaries use the original SM_/CBL_ IDs.
       const assetNameAliases = {
@@ -3133,6 +3133,8 @@
         osn9800m12sparesubrack: 'spareosn9800m12subrack', spareshelf: 'spareosn9800m12subrack',
         'wdm rack working': 'wdmcabinetworking', wdmrackworking: 'wdmcabinetworking', wdmcabinetworking: 'wdmcabinetworking', wdmcabinetworking: 'wdmcabinetworking',
         dpdu: 'wdmdpdu', dcpowerdistributionunit: 'wdmdpdu', dpdu48vab: 'wdmdpdu',
+        dpdudcpowerdistributionunit48vab: 'wdmdpdu', dcpowerdistributionunit48vab: 'wdmdpdu',
+        dpdusourcea: 'wdmdpdu', dpdusourceb: 'wdmdpdu', dcpowerdistributionunita: 'wdmdpdu', dcpowerdistributionunitb: 'wdmdpdu',
         circuitbreakerssourceasourceb: 'wdmcircuitbreakers', circuitbreakers: 'wdmcircuitbreakers',
         huaweioptixosn9800m12: 'wdmosn9800m12subrack', huaweioptixosn9800m12subrack: 'wdmosn9800m12subrack', osn9800m12subrack: 'wdmosn9800m12subrack', subrack: 'wdmosn9800m12subrack',
         fantrayassembly: 'wdmfantray', fantray: 'wdmfantray',
