@@ -5970,6 +5970,42 @@
       #site-selection-screen .ots-site-code{width:40px!important;height:40px!important}
     }
   </style>
+  <style>
+    /* Place each site action directly below its matching site illustration. */
+    #site-selection-screen .ots-site-grid{
+      position:fixed!important;inset:0!important;left:0!important;top:0!important;
+      width:100vw!important;height:100vh!important;height:100svh!important;
+      max-width:none!important;margin:0!important;padding:0!important;
+      display:block!important;transform:none!important;z-index:76!important;
+      pointer-events:none!important
+    }
+    #site-selection-screen .ots-site-grid .ots-site-button{
+      position:absolute!important;top:68%!important;left:17%!important;right:auto!important;
+      width:clamp(190px,21vw,310px)!important;min-height:66px!important;
+      transform:translateX(-50%)!important;margin:0!important;
+      pointer-events:auto!important
+    }
+    #site-selection-screen .ots-site-grid .ots-site-button[data-optical-site="HA"]{
+      left:83%!important;right:auto!important
+    }
+    #site-selection-screen .ots-site-grid .ots-site-button:hover{
+      transform:translateX(-50%) translateY(-2px)!important
+    }
+    #site-selection-screen .ots-site-grid .ots-site-button:active{
+      transform:translateX(-50%) scale(.98)!important
+    }
+    #site-selection-screen .ots-choice-label{
+      bottom:3vh!important
+    }
+    @media(max-width:620px){
+      #site-selection-screen .ots-site-grid .ots-site-button{
+        top:67%!important;left:25%!important;width:min(42vw,210px)!important;
+        min-height:54px!important;padding:7px 9px!important
+      }
+      #site-selection-screen .ots-site-grid .ots-site-button[data-optical-site="HA"]{left:75%!important}
+      #site-selection-screen .ots-choice-label{bottom:2vh!important}
+    }
+  </style>
 
   <section id="site-selection-screen" aria-label="Optical Transmission site selection" aria-hidden="true">
     <div class="ots-wrap">
