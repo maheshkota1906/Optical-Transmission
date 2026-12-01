@@ -3136,6 +3136,9 @@
         cblground: 'ينقل تيار العطل والصواعق إلى الأرض بأمان. الكابل المخطط بالأخضر والأصفر، وهو الوحيد المخطط في الموقع. يرتبط كل جهاز بأقرب قضيب تأريض، ويرتبط كل قضيب نزولاً بحلقة تأريض مدفونة، وتنتهي الحلقة بأقطاب أرضية. ويسري التيار دائماً نحو الأسفل، فلا يوجد مسار جانبي بين القضبان. السلامة: وصّل التأريض أولاً وافصله أخيراً، في كل جهاز، دون استثناء.',
         cblfuel: 'زوج أنابيب ينقل الديزل بين الخزان والمولد. أنبوبان لا أنبوب واحد. يغذي خط التغذية الديزل من الخزان الرئيسي إلى المولد، ويُرجع خط العودة الفائض الذي لم تحرقه البخاخات، وهو أسخن مما خرج. ويجب أن يبقى أنبوب التنفيس على الخزان مفتوحاً، وإلا انهار الخزان عند التفريغ أو انفجر عند التعبئة. السلامة: مادة قابلة للاشتعال. يُمنع العمل الساخن قرب الخطوط، وافحص التسرب عند كل وصلة.'
       };
+      // Smoke detectors: one shared description for SmokeDetector_01, _02, _03 and all sibling instances.
+      englishDescriptions.smokedetector = "Part of the room's fire detection and alarm system, mounted on the ceiling to sense smoke particles in the earliest stages of combustion. It normally reports to the fire alarm panel and, in telecom rooms, is commonly linked to a clean-agent gas suppression system suited to electronic equipment, protecting the equipment and service continuity without water damage.";
+      descriptions.smokedetector = "جزء من منظومة الإنذار والكشف المبكر عن الحريق في الصالة، يُركّب في السقف ويستشعر جزيئات الدخان في المراحل الأولى للاحتراق. ويرتبط عادةً بلوحة إنذار الحريق، وفي صالات الاتصالات غالباً ما يكون متصلاً بنظام إطفاء بالغاز النظيف المناسب للمعدات الإلكترونية، وذلك لحماية المعدات واستمرارية الخدمة دون إتلافها بالماء.";
       // Exact component descriptions supplied in the user's reference screenshots.
       englishDescriptions.sparewdmcabinet = "The spare optical transmission cabinet reserved for standby equipment. It houses the third Huawei OptiX OSN 9800 M12 subrack, together with spare service and optical boards kept ready for replacement. The spare subrack allows faulty boards in the working WDM rack to be replaced quickly, reducing service-restoration time. Keep the spare boards identified, protected and compatible with the deployed hardware and software versions.";
       descriptions.sparewdmcabinet = "كابينة الإرسال الضوئي الاحتياطية المخصصة لمعدات الاستعداد. تضم شلف Huawei OptiX OSN 9800 M12 الثالث، إلى جانب كروت الخدمة والكروت الضوئية الاحتياطية المحفوظة لتكون جاهزة للاستبدال. يتيح الشلف الاحتياطي استبدال الكروت المعطلة في كابينة WDM العاملة بسرعة، مما يقلل زمن استعادة الخدمة. يجب تعريف الكروت الاحتياطية وحمايتها والتأكد من توافقها مع إصدارات الأجهزة والبرمجيات المستخدمة.";
@@ -3195,6 +3198,7 @@
         microwavedish: 'smmwdish', 'طبقالميكروويف': 'smmwdish',
         rtnmicrowaveunit: 'smrtn', 'وحدةالميكروويفالداخلية': 'smrtn',
         atnsiterouter: 'smatn', 'راوترالموقع': 'smatn',
+        smokedetectors: 'smokedetector', smokedetector: 'smokedetector',
         emumonitoringunit: 'smemu', 'وحدةمراقبةالبيئة': 'smemu',
         fireextinguishercylinder: 'smfirecylinder', 'أسطوانةإطفاءالحريق': 'smfirecylinder',
         'dc48vpowercable': 'cbldc48', 'acpowercable': 'cblac', 'batterycable': 'cblbattery',
