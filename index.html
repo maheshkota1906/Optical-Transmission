@@ -1465,9 +1465,12 @@
       this.setupCallout();
       this.setupSettings();
       
-      // Do not instantiate the built-in Architectural Suite sample.
-      // The visitor should see only the GLB configured in /walkthrough.json.
-      this.tryLoadConfig();
+      // Open the landing/site-selection UI immediately. Load the 3D room only
+      // after the visitor chooses AQ or HA, avoiding a blocking 21 MB startup download.
+      // Preserve explicit ?config=... deep-link behaviour.
+      const requestedConfig = new URLSearchParams(location.search).get('config');
+      if (requestedConfig) this.tryLoadConfig();
+      else this.welcomeReady(true);
 
       // Animation Loop
       this.renderer.setAnimationLoop(this.animate.bind(this));
@@ -1514,6 +1517,19 @@
 
       this.setupLighting();
       window.addEventListener('resize', this.onWindowResize.bind(this));
+    }
+
+    scheduleEnvironmentEnhancement() {
+      if (this._environmentEnhancementScheduled || this.hdriBackground) return;
+      this._environmentEnhancementScheduled = true;
+      const enhance = () => {
+        if (this.renderer && !this.hdriBackground) this.loadEnvironmentHDRI();
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(enhance, { timeout: 5000 });
+      } else {
+        window.setTimeout(enhance, 1800);
+      }
     }
 
     loadEnvironmentHDRI() {
@@ -1966,6 +1982,20 @@
     createSiteIdentityPlaque(site) {
       const level = this.currentLevel;
       if (!level || !level.rootGroup) return;
+      const existingPlaque = level.rootGroup.getObjectByName('OpticalTransmission_Site_Identification_Plaque');
+      if (existingPlaque) {
+        existingPlaque.traverse((node) => {
+          if (node.geometry) node.geometry.dispose();
+          if (node.material) {
+            const materials = Array.isArray(node.material) ? node.material : [node.material];
+            materials.forEach((material) => {
+              if (material.map) material.map.dispose();
+              material.dispose();
+            });
+          }
+        });
+        level.rootGroup.remove(existingPlaque);
+      }
       const modelBounds = new THREE.Box3().setFromObject(level.rootGroup);
       if (modelBounds.isEmpty()) return;
       const size = modelBounds.getSize(new THREE.Vector3());
@@ -1980,7 +2010,7 @@
       const plaqueWidth = Math.min(1.65, Math.max(1.05, size.x * 0.22), Math.max(1.05, size.z * 0.22));
       const plaqueHeight = Math.min(0.82, Math.max(0.62, size.y * 0.22));
       const plaque = new THREE.Group();
-      plaque.name = 'OpticalTransmission_' + site + '_Site_Identification_Plaque';
+      plaque.name = 'OpticalTransmission_Site_Identification_Plaque';
       const y = modelBounds.min.y + Math.min(2.25, Math.max(1.65, size.y * 0.62));
       // Keep the sign face clearly outside the wall mesh so it cannot be hidden by wall thickness.
       const inset = Math.max(0.22, Math.min(size.x, size.z) * 0.008);
@@ -2046,9 +2076,32 @@
       };
       const levelName = code === 'AQ' ? 'AQ Site · Server Room' : 'HA Site · Server Room';
       const replacementPath = 'Assets/Rooms/ServerRoom_Optimized_under25MB.glb';
+      const fileName = replacementPath.split('/').pop();
+
+      // AQ and HA currently use the same room GLB. Reuse the parsed scene
+      // when switching sites instead of downloading and parsing 21 MB again.
+      if (this.currentLevel && this.currentLevel.sourceFileName === fileName) {
+        this.showLoading('Opening ' + code + ' Site', 'Using the already loaded 3D room...');
+        this.createSiteIdentityPlaque(code);
+        this.hideLoading();
+        this.setAppState(AppState.EXPLORE);
+        const startPage = document.getElementById('start-page');
+        if (startPage) { startPage.classList.add('opacity-0'); startPage.style.pointerEvents = 'none'; setTimeout(() => { startPage.style.display = 'none'; }, 400); }
+        const siteScreen = document.getElementById('site-selection-screen');
+        if (siteScreen) { siteScreen.classList.remove('is-open'); siteScreen.setAttribute('aria-hidden', 'true'); }
+        const roomScreen = document.getElementById('room-selection-screen');
+        if (roomScreen) { roomScreen.classList.remove('is-open'); roomScreen.setAttribute('aria-hidden', 'true'); }
+        window.selectedOpticalSite = code;
+        document.documentElement.dataset.opticalSite = code.toLowerCase();
+        const siteSwitchButton = document.getElementById('site-switch-button');
+        if (siteSwitchButton) { siteSwitchButton.innerHTML = code === 'AQ' ? 'GO TO HA SITE <span aria-hidden="true">→</span>' : 'GO TO AQ SITE <span aria-hidden="true">→</span>'; siteSwitchButton.hidden = false; }
+        if (!this.isTouchCapableDevice && this.pointerControls) this.pointerControls.lock();
+        return this.currentLevel;
+      }
+
       try {
+        this.showLoading('Loading ' + roomNames[key], 'Downloading optimized 3D room...');
         const replacementUrl = new URL(replacementPath, location.href);
-        const fileName = replacementPath.split('/').pop();
         const assetCandidates = [replacementUrl.href, 'https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/' + replacementPath];
         let roomBuffer = null;
         let roomBasePath = new URL('.', replacementUrl).href;
@@ -2070,9 +2123,9 @@
         }
         if (!roomBuffer) throw lastAssetError || new Error('AQ room asset could not be downloaded.');
         {
-          this.showLoading('Loading ' + roomNames[key], 'Loading your replacement GLB...');
           await this.parseAndSetup(roomBuffer, roomBasePath, null, fileName);
           this.createSiteIdentityPlaque(code);
+          this.scheduleEnvironmentEnhancement();
           this.hideLoading();
           this.setAppState(AppState.EXPLORE);
           const startPage=document.getElementById('start-page');if(startPage){startPage.classList.add('opacity-0');startPage.style.pointerEvents='none';setTimeout(()=>{startPage.style.display='none';},400);}
@@ -2262,13 +2315,7 @@
         this.showLoading('Loading Walkthrough', 'Fetching 3D scene...');
         cfg._auto = true;
         await this.loadFromConfig(cfg, url);
-        // Avoid competing with the 3D scene download/parse during first paint.
-        const enhanceEnvironment = () => this.loadEnvironmentHDRI();
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(enhanceEnvironment, { timeout: 5000 });
-        } else {
-          window.setTimeout(enhanceEnvironment, 1800);
-        }
+        this.scheduleEnvironmentEnhancement();
       } catch (err) {
         console.error('walkthrough.json failed:', err);
         this.hideLoading();
@@ -2588,6 +2635,7 @@
 
     setupUploadedModel(gltf, fileName, cfg) {
       const level = new Level('custom-glb', (cfg && cfg.title) || fileName);
+      level.sourceFileName = String(fileName || '');
       const model = gltf.scene;
       level.rootGroup.add(model);
 
@@ -2596,7 +2644,7 @@
 
       // For uploaded GLBs, prefer the detected main gate/entrance unless the
       // designer explicitly supplied a startCamera in the config.
-      const isServerRoomAsset = /ServerRoom_Optimized_under20MB\.glb/i.test(String(fileName || ''));
+      const isServerRoomAsset = /ServerRoom_Optimized_under25MB\.glb/i.test(String(fileName || ''));
       const camName = isServerRoomAsset
         ? (this.applyInteriorRoomSpawn(level, model), level.startCameraName)
         : ((cfg && cfg.startCamera)
