@@ -54,7 +54,7 @@
       toggle.textContent = 'Show HCIA Lab UI';
       toggle.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.style.cssText = 'position:fixed;right:18px;top:82px;z-index:121;padding:10px 15px;border:1px solid rgba(92,205,245,.65);border-radius:10px;background:rgba(5,28,55,.96);color:#eafaff;font:700 12px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32)';
+      toggle.style.cssText = 'position:fixed;right:18px;top:112px;z-index:121;padding:10px 15px;border:1px solid rgba(92,205,245,.65);border-radius:10px;background:rgba(5,28,55,.96);color:#eafaff;font:700 12px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32)';
       document.body.appendChild(toggle);
 
       let isOpen = false;

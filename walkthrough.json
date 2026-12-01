@@ -1,4 +1,18 @@
 {
-  "title": "MY Communication Academy Telecom Showroom",
-  "glb": "assets/MyCommunicationSite_optimized_v3.glb"
+  "title": "Optical Transmission Project",
+  "glb": "assets/MyCommunicationSite_optimized_v3.glb",
+  "welcome": {
+    "eyebrow": "OPTICAL TRANSMISSION PROJECT",
+    "title": "Explore Optical Transmission Networks",
+    "tagline": "An interactive 3D walkthrough of optical transmission systems, network equipment and fibre connectivity.",
+    "message": "Navigate the optical transmission site, inspect WDM and DCN equipment, and explore how network infrastructure connects across the AQ and HA sites.",
+    "highlights": [
+      "3D Site Walkthrough",
+      "360° Equipment Inspection",
+      "Optical Network Connectivity"
+    ],
+    "button": "Enter the Site",
+    "footer": "Optical Transmission Project • Interactive 3D Network Exploration",
+    "contact": "Optical Transmission Project"
+  }
 }
