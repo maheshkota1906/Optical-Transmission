@@ -1994,6 +1994,27 @@
     createSiteIdentityPlaque(site) {
       const level = this.currentLevel;
       if (!level || !level.rootGroup) return;
+
+      // The imported server-room GLB already contains authored wall posters.
+      // Do not add a large generated plaque on top of those posters when switching AQ/HA.
+      if (level.sourceFileName === 'ServerRoom_Optimized_under25MB.glb') {
+        const importedRoomPlaque = level.rootGroup.getObjectByName('OpticalTransmission_Site_Identification_Plaque');
+        if (importedRoomPlaque) {
+          level.rootGroup.remove(importedRoomPlaque);
+          importedRoomPlaque.traverse((node) => {
+            if (node.geometry) node.geometry.dispose();
+            if (node.material) {
+              const materials = Array.isArray(node.material) ? node.material : [node.material];
+              materials.forEach((material) => material.dispose());
+            }
+          });
+        }
+        const importedHud = document.getElementById('site-identity-hud');
+        const importedCode = document.getElementById('site-identity-code');
+        if (importedCode) importedCode.textContent = site + ' SITE';
+        if (importedHud) importedHud.hidden = false;
+        return;
+      }
       const existingPlaque = level.rootGroup.getObjectByName('OpticalTransmission_Site_Identification_Plaque');
       if (existingPlaque) {
         existingPlaque.traverse((node) => {
