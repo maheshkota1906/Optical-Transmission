@@ -2651,6 +2651,36 @@
       const model = gltf.scene;
       level.rootGroup.add(model);
 
+      // Apply the Optical Transmission NOC dashboard to the authored monitor screen material.
+      // This is a texture on the existing GLB screen mesh, not a floating UI panel.
+      const systemScreenTextureUrl = 'https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/Assets/Textures/Optical_Transmission_Dashboard.svg';
+      const systemScreenTextureLoader = new THREE.TextureLoader();
+      systemScreenTextureLoader.setCrossOrigin('anonymous');
+      systemScreenTextureLoader.load(systemScreenTextureUrl, (screenTexture) => {
+        screenTexture.encoding = THREE.sRGBEncoding;
+        screenTexture.flipY = false;
+        screenTexture.generateMipmaps = true;
+        screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
+        screenTexture.magFilter = THREE.LinearFilter;
+        let matchedScreenMaterials = 0;
+        model.traverse((node) => {
+          if (!node.isMesh || !node.material) return;
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.forEach((material) => {
+            const materialName = String(material && material.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (materialName !== 'mofficespacesystemscreen') return;
+            material.map = screenTexture;
+            if (material.color && material.color.set) material.color.set(0xffffff);
+            material.needsUpdate = true;
+            matchedScreenMaterials++;
+          });
+        });
+        console.info('[System Screen] Optical Transmission dashboard applied to', matchedScreenMaterials, 'screen material(s).');
+        if (!matchedScreenMaterials) console.warn('[System Screen] Material "M_OfficeSpace_System_Screen" was not found in this GLB.');
+      }, undefined, (error) => {
+        console.warn('[System Screen] Dashboard texture could not be loaded:', error);
+      });
+
       if (cfg && cfg.recenter !== true) this.prepareAuthoredModel(model, level, cfg);
       else this.fitAndGroundModel(model, level);
 
