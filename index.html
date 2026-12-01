@@ -5570,8 +5570,8 @@
       if (!rg.amb) return;
       const p = LIGHT_PRESETS[s.lightPreset] || LIGHT_PRESETS.daylight;
       const gl = (lv && lv.glbLights) || [], L = (lv && lv.lightingCfg) || {};
-      // The uploaded Server Room GLB is stored as the level name (not sourceFile).
-      const isServerRoom = /ServerRoom_Optimized_under20MB\.glb/i.test(String(lv && lv.name || ''));
+      // Detect the optimized room by its actual source filename, not the display title.
+      const isServerRoom = /ServerRoom_Optimized_under25MB\.glb/i.test(String(lv && lv.sourceFileName || ''));
       const k = L.rig != null ? L.rig : (gl.length ? 0.8 : 1);
       const roomLightingScale = isServerRoom ? 0.78 : 1;
       rg.amb.intensity = p.amb * k * roomLightingScale; rg.sun.intensity = p.sun * k * roomLightingScale; rg.fill.intensity = p.fill * k * roomLightingScale;
