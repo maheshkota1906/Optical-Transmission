@@ -5695,6 +5695,32 @@
      .ots-location-hit:focus-visible{outline:3px solid #fff;outline-offset:3px}
      .ots-location-hit:active{transform:translate(-50%,-50%) scale(.97)}
      @media(max-width:620px){.ots-location-hit{width:clamp(100px,29vw,132px);height:44px;min-height:44px;top:57.2%}.ots-location-aq{left:15.75%;right:auto}.ots-location-ha{left:auto;right:15.75%}}
+
+    /* Site selection: artwork first, AQ/HA actions beneath it. */
+    #site-selection-screen.is-open{overflow-x:hidden;overflow-y:auto}
+    .ots-wrap{position:relative;z-index:2;width:min(1500px,100%);max-width:1500px;min-height:100svh;height:auto;margin:0 auto;padding:clamp(18px,3vw,42px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(14px,2.2vh,24px)}
+    .ots-map-frame{position:relative;z-index:1;inset:auto;width:100%;height:min(63svh,680px);min-height:250px;overflow:hidden;border:1px solid rgba(108,196,231,.34);border-radius:20px;background:rgba(5,16,27,.72);box-shadow:0 20px 65px rgba(0,0,0,.34),0 0 32px rgba(0,165,220,.08)}
+    .ots-map-frame:after{display:none}
+    .ots-map-art{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+    .ots-map-art .ots-map-image{position:absolute;display:block;width:100%;height:100%;max-width:100%;max-height:100%;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain;object-position:center;background:transparent}
+    .ots-link-hotspots{position:absolute;z-index:2;inset:0;width:100%;height:100%}
+    .ots-choice-label{position:relative;z-index:2;margin:0;color:#d6f3ff;text-align:center;text-shadow:0 2px 12px #00101d}
+    .ots-site-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin:0 auto}
+    .ots-site-button{min-height:88px;padding:14px 20px;cursor:pointer}
+    .ots-site-button:hover{transform:translateY(-2px)}
+    .ots-site-button:active{transform:translateY(0) scale(.99)}
+    @media(max-width:620px){
+      .ots-wrap{min-height:100svh;padding:16px 14px max(18px,env(safe-area-inset-bottom));gap:14px}
+      .ots-map-frame{height:min(55svh,460px);min-height:210px;border-radius:14px}
+      .ots-site-grid{grid-template-columns:1fr;width:min(440px,100%);gap:10px}
+      .ots-site-button{min-height:72px;padding:11px 14px}
+      .ots-site-code{width:44px;height:44px}
+    }
+    @media(max-height:650px) and (min-width:621px){
+      .ots-wrap{padding:14px 28px;gap:10px}
+      .ots-map-frame{height:56svh;min-height:210px}
+      .ots-site-button{min-height:68px}
+    }
   </style>
 
   <section id="site-selection-screen" aria-label="Optical Transmission site selection" aria-hidden="true">
@@ -5702,7 +5728,7 @@
 
       <div class="ots-map-frame">
         <div class="ots-map-art" aria-label="AQ and HA network site locations">
-          <img class="ots-map-image" src="https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/UI%20image%20of%20Site.png" alt="Network map showing the AQ site on the left and HA site on the right" loading="eager">
+          <img class="ots-map-image" src="https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/Futuristic%20Optical%20Network%20Site%20Selection.png" alt="Futuristic optical network site selection overview" loading="eager">
           
           
         </div>
@@ -5725,8 +5751,19 @@
           </g>
         </svg>
       </div>
-      <button class="ots-location-hit ots-location-aq" type="button" data-optical-site="AQ" aria-label="Open AQ Site">AQ SITE <span aria-hidden="true">→</span></button>
-      <button class="ots-location-hit ots-location-ha" type="button" data-optical-site="HA" aria-label="Open HA Site">HA SITE <span aria-hidden="true">→</span></button>
+      <div class="ots-choice-label">SELECT YOUR NETWORK SITE</div>
+      <div class="ots-site-grid" role="group" aria-label="Choose optical transmission site">
+        <button class="ots-site-button" type="button" data-optical-site="AQ" aria-label="Open AQ Site">
+          <span class="ots-site-code">AQ</span>
+          <span class="ots-site-copy"><strong>AQ SITE</strong><small>Enter the AQ optical transmission site</small></span>
+          <span class="ots-site-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="ots-site-button" type="button" data-optical-site="HA" aria-label="Open HA Site">
+          <span class="ots-site-code">HA</span>
+          <span class="ots-site-copy"><strong>HA SITE</strong><small>Enter the HA optical transmission site</small></span>
+          <span class="ots-site-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
       <aside id="ots-link-info" class="ots-link-info" aria-live="polite" hidden>
         <button type="button" id="ots-link-close" class="ots-link-close" aria-label="Close route details">×</button>
         <div class="ots-link-kicker" id="ots-link-kicker">NETWORK ROUTE</div>
