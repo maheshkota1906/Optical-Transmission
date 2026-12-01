@@ -2676,52 +2676,8 @@
       const model = gltf.scene;
       level.rootGroup.add(model);
 
-      // Use the dashboard image as the actual screen material texture.
-      // Do not create a second plane: the monitor's own M_OfficeSpace_System_Screen mesh is the display.
-      const systemScreenTextureUrl = 'https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/Assets/Textures/Optical_Transmission_Dashboard.svg';
-      const systemScreenTextureLoader = new THREE.TextureLoader();
-      systemScreenTextureLoader.setCrossOrigin('anonymous');
-      systemScreenTextureLoader.load(systemScreenTextureUrl, (screenTexture) => {
-        screenTexture.encoding = THREE.sRGBEncoding;
-        screenTexture.flipY = false;
-        screenTexture.generateMipmaps = true;
-        screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
-        screenTexture.magFilter = THREE.LinearFilter;
-        // Scale the dashboard down inside the existing monitor UV area and center it.
-        // A dark margin keeps the full dashboard comfortably inside the physical display.
-        screenTexture.center.set(0.5, 0.5);
-        screenTexture.rotation = Math.PI / 2;
-        // Keep the texture mapped 1:1; the SVG artwork itself is scaled and centered on its canvas.
-        screenTexture.repeat.set(1, 1);
-        screenTexture.offset.set(0, 0);
-        screenTexture.needsUpdate = true;
-
-        let matchedScreenMaterials = 0;
-        model.traverse((screenNode) => {
-          if (!screenNode.isMesh || !screenNode.material) return;
-          const materials = Array.isArray(screenNode.material) ? screenNode.material : [screenNode.material];
-          materials.forEach((material) => {
-            const materialName = String(material && material.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (materialName !== 'mofficespacesystemscreen') return;
-            // Remove any old generated image-plane overlay from previous revisions.
-            const previousOverlay = screenNode.getObjectByName('OpticalTransmission_Dashboard_ImagePlane');
-            if (previousOverlay) {
-              screenNode.remove(previousOverlay);
-              if (previousOverlay.geometry) previousOverlay.geometry.dispose();
-              if (previousOverlay.material) previousOverlay.material.dispose();
-            }
-            material.map = screenTexture;
-            if (material.color && material.color.set) material.color.set(0xffffff);
-            if (material.emissive && material.emissive.set) material.emissive.set(0x101820);
-            material.needsUpdate = true;
-            matchedScreenMaterials++;
-          });
-        });
-        console.info('[System Screen] Dashboard assigned directly to M_OfficeSpace_System_Screen material:', matchedScreenMaterials);
-        if (!matchedScreenMaterials) console.warn('[System Screen] Material "M_OfficeSpace_System_Screen" was not found in this GLB.');
-      }, undefined, (error) => {
-        console.warn('[System Screen] Dashboard image could not be loaded:', error);
-      });
+      // Keep the monitor display as authored in the GLB.
+      // No dashboard image or generated screen overlay is applied here.
 
       if (cfg && cfg.recenter !== true) this.prepareAuthoredModel(model, level, cfg);
       else this.fitAndGroundModel(model, level);
