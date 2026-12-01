@@ -2676,87 +2676,44 @@
       const model = gltf.scene;
       level.rootGroup.add(model);
 
-      // Place the dashboard as a separate, correctly oriented image plane directly on the monitor face.
-      // This avoids relying on the GLB material's UV layout, which was rotating/cropping the artwork.
+      // Use the dashboard image as the actual screen material texture.
+      // Do not create a second plane: the monitor's own M_OfficeSpace_System_Screen mesh is the display.
       const systemScreenTextureUrl = 'https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/Assets/Textures/Optical_Transmission_Dashboard.svg';
       const systemScreenTextureLoader = new THREE.TextureLoader();
       systemScreenTextureLoader.setCrossOrigin('anonymous');
       systemScreenTextureLoader.load(systemScreenTextureUrl, (screenTexture) => {
         screenTexture.encoding = THREE.sRGBEncoding;
-        screenTexture.flipY = true;
+        screenTexture.flipY = false;
         screenTexture.generateMipmaps = true;
         screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
         screenTexture.magFilter = THREE.LinearFilter;
+        screenTexture.center.set(0.5, 0.5);
+        screenTexture.rotation = Math.PI / 2;
+        screenTexture.needsUpdate = true;
 
-        let screenCount = 0;
-        model.updateMatrixWorld(true);
+        let matchedScreenMaterials = 0;
         model.traverse((screenNode) => {
-          if (!screenNode.isMesh || !screenNode.geometry || !screenNode.material) return;
+          if (!screenNode.isMesh || !screenNode.material) return;
           const materials = Array.isArray(screenNode.material) ? screenNode.material : [screenNode.material];
-          const isTargetScreen = materials.some((material) => {
+          materials.forEach((material) => {
             const materialName = String(material && material.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-            return materialName === 'mofficespacesystemscreen';
+            if (materialName !== 'mofficespacesystemscreen') return;
+            // Remove any old generated image-plane overlay from previous revisions.
+            const previousOverlay = screenNode.getObjectByName('OpticalTransmission_Dashboard_ImagePlane');
+            if (previousOverlay) {
+              screenNode.remove(previousOverlay);
+              if (previousOverlay.geometry) previousOverlay.geometry.dispose();
+              if (previousOverlay.material) previousOverlay.material.dispose();
+            }
+            material.map = screenTexture;
+            if (material.color && material.color.set) material.color.set(0xffffff);
+            if (material.emissive && material.emissive.set) material.emissive.set(0x101820);
+            material.needsUpdate = true;
+            matchedScreenMaterials++;
           });
-          if (!isTargetScreen) return;
-
-          // Remove an earlier overlay if the same GLB is reloaded.
-          const previousOverlay = screenNode.getObjectByName('OpticalTransmission_Dashboard_ImagePlane');
-          if (previousOverlay) {
-            screenNode.remove(previousOverlay);
-            if (previousOverlay.geometry) previousOverlay.geometry.dispose();
-            if (previousOverlay.material) previousOverlay.material.dispose();
-          }
-
-          const geometry = screenNode.geometry;
-          if (!geometry.boundingBox) geometry.computeBoundingBox();
-          const bounds = geometry.boundingBox;
-          const dimensions = new THREE.Vector3();
-          const center = new THREE.Vector3();
-          bounds.getSize(dimensions);
-          bounds.getCenter(center);
-
-          // The thinnest local bounding-box axis is the monitor face normal.
-          const axes = [
-            { axis: 'x', size: dimensions.x },
-            { axis: 'y', size: dimensions.y },
-            { axis: 'z', size: dimensions.z }
-          ].sort((a,b) => a.size - b.size);
-          const normalAxis = axes[0].axis;
-          const width = normalAxis === 'x' ? dimensions.z : dimensions.x;
-          const height = normalAxis === 'y' ? dimensions.z : dimensions.y;
-          const fitScale = Math.min(width / (16/9), height);
-          const fitWidth = fitScale * (16/9);
-          const fitHeight = fitScale;
-          const imagePlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(fitWidth, fitHeight),
-            new THREE.MeshBasicMaterial({
-              map: screenTexture,
-              color: 0xffffff,
-              side: THREE.DoubleSide,
-              toneMapped: false,
-              depthWrite: false,
-              polygonOffset: true,
-              polygonOffsetFactor: -2,
-              polygonOffsetUnits: -2
-            })
-          );
-          imagePlane.name = 'OpticalTransmission_Dashboard_ImagePlane';
-          imagePlane.position.copy(center);
-          const faceOffset = Math.max(dimensions.x, dimensions.y, dimensions.z) * 0.012 + 0.001;
-          if (normalAxis === 'x') {
-            imagePlane.rotation.y = Math.PI / 2;
-            imagePlane.position.x += faceOffset;
-          } else if (normalAxis === 'y') {
-            imagePlane.rotation.x = -Math.PI / 2;
-            imagePlane.position.y += faceOffset;
-          } else {
-            imagePlane.position.z += faceOffset;
-          }
-          screenNode.add(imagePlane);
-          screenCount++;
         });
-        console.info('[System Screen] Upright dashboard image plane attached to', screenCount, 'monitor screen mesh(es).');
-        if (!screenCount) console.warn('[System Screen] No mesh using material "M_OfficeSpace_System_Screen" was found.');
+        console.info('[System Screen] Dashboard assigned directly to M_OfficeSpace_System_Screen material:', matchedScreenMaterials);
+        if (!matchedScreenMaterials) console.warn('[System Screen] Material "M_OfficeSpace_System_Screen" was not found in this GLB.');
       }, undefined, (error) => {
         console.warn('[System Screen] Dashboard image could not be loaded:', error);
       });
