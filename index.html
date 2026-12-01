@@ -3108,6 +3108,11 @@
         cblground: 'ينقل تيار العطل والصواعق إلى الأرض بأمان. الكابل المخطط بالأخضر والأصفر، وهو الوحيد المخطط في الموقع. يرتبط كل جهاز بأقرب قضيب تأريض، ويرتبط كل قضيب نزولاً بحلقة تأريض مدفونة، وتنتهي الحلقة بأقطاب أرضية. ويسري التيار دائماً نحو الأسفل، فلا يوجد مسار جانبي بين القضبان. السلامة: وصّل التأريض أولاً وافصله أخيراً، في كل جهاز، دون استثناء.',
         cblfuel: 'زوج أنابيب ينقل الديزل بين الخزان والمولد. أنبوبان لا أنبوب واحد. يغذي خط التغذية الديزل من الخزان الرئيسي إلى المولد، ويُرجع خط العودة الفائض الذي لم تحرقه البخاخات، وهو أسخن مما خرج. ويجب أن يبقى أنبوب التنفيس على الخزان مفتوحاً، وإلا انهار الخزان عند التفريغ أو انفجر عند التعبئة. السلامة: مادة قابلة للاشتعال. يُمنع العمل الساخن قرب الخطوط، وافحص التسرب عند كل وصلة.'
       };
+      // Exact component descriptions supplied in the user's reference screenshots.
+      englishDescriptions.odfcabinet = "The organised meeting point between the outside-plant fiber cables arriving from Routes A and B and the transmission equipment inside the room. In this project it holds two shelves of 36 SC/UPC ports each, 72 ports in total, together with vertical fiber-management channels. It allows re-patching, testing and fault isolation from a single point without disturbing the external cables.";
+      descriptions.odfcabinet = "نقطة الالتقاء المنظمة بين كابلات الألياف الخارجية (Outside Plant) القادمة من المسارين A وB، وبين معدات الإرسال داخل الصالة. تضم في هذا المشروع شلفين بسعة 36 منفذاً من نوع SC/UPC لكل شلف، مما يعني 72 منفذاً إجمالاً، إلى جانب قنوات رأسية لتنظيم الألياف. تتيح إعادة التوصيل والاختبار وعزل الأعطال من نقطة واحدة دون المساس بالكابلات الخارجية.";
+      englishDescriptions.spareosn9800m12subrack = "An M12 subrack populated with spare boards matching the in-service board types, such as service, amplifier and control boards. It can be powered to verify board health and update software before the boards are needed, so a board is ready for immediate insertion when a fault occurs. This supports the reference design requirement for 10% spares.";
+      descriptions.spareosn9800m12subrack = "شلف M12 مجهز بمجموعة من الكروت الاحتياطية المطابقة لأنواع الكروت العاملة، مثل كروت الخدمة والتكبير والتحكم. يمكن تشغيله لاختبار سلامة الكروت وتحديث برمجياتها قبل الحاجة إليها، فتكون الكرت جاهزاً للتركيب الفوري عند حدوث عطل. ويتماشى ذلك مع متطلب التصميم المرجعي بتوفير احتياطي بنسبة 10%.";
       // Resolve descriptions against every node in the selected GLB hierarchy, not only the registered parent name.
       // Duplicate GLB names such as SM_Tower_1 and SM_Tower_2 reuse the base asset description.
       const normalizedAssetName = (name) => String(name || '').toLowerCase().trim().replace(/[_-]\d+$/, '').replace(/[ _-]+/g, '');
@@ -3118,6 +3123,11 @@
         server: 'dcnserver', ciscoserver: 'dcnserver', ciscoucsc240rackserver: 'dcnserver',
         router: 'dcnrouter', ciscorouter: 'dcnrouter', ciscocatalyst8300seriesedgerouter: 'dcnrouter',
         dcnrack42u: 'dcnrack42u',
+        odfcabinet: 'odfcabinet', opticaldistributionframe: 'odfcabinet',
+        odfcabinetopticaldistributionframe: 'odfcabinet', opticaldistributioncabinet: 'odfcabinet',
+        spareosn9800m12subrack: 'spareosn9800m12subrack',
+        spareosn9800m12subrackwithsparecards: 'spareosn9800m12subrack',
+        osn9800m12sparesubrack: 'spareosn9800m12subrack', spareshelf: 'spareosn9800m12subrack',
         'wdm rack working': 'wdmcabinetworking', wdmrackworking: 'wdmcabinetworking', wdmcabinetworking: 'wdmcabinetworking', wdmcabinetworking: 'wdmcabinetworking',
         dpdu: 'wdmdpdu', dcpowerdistributionunit: 'wdmdpdu', dpdu48vab: 'wdmdpdu',
         circuitbreakerssourceasourceb: 'wdmcircuitbreakers', circuitbreakers: 'wdmcircuitbreakers',
