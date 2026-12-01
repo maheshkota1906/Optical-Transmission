@@ -4859,7 +4859,7 @@
         compactPreviewName.startsWith('workingwdmrack') ||
         compactPreviewName.startsWith('workingwdmcabinet') ||
         /^wdm[-_]?rack[-_]?working(?:[-_]?\\d+)?$/i.test(selectedId);
-      if (/^dcn[ _-]*rack[ _-]*\\(?[ _-]*42u\\)?$/i.test(selectedName.trim()) ||
+      if (/^dcn[ _-]*rack[ _-]*\(?[ _-]*42u\)?$/i.test(selectedName.trim()) ||
           selectedId === 'dcn-rack-42u' || isWdmContainer) {
         if (this.preview) this.preview.active = false;
         if (this.ui && this.ui.slideshow) {
