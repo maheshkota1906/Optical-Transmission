@@ -2810,6 +2810,25 @@
         });
       });
 
+      // Register each smoke detector instance as its own selectable product.
+      // The GLB groups these meshes under a common SmokeDetectors parent; registering
+      // only that parent makes every click select the whole group instead of one detector.
+      model.traverse((groupNode) => {
+        if (!/^smokedetectors?$/i.test(String(groupNode.name || '').replace(/[ _-]/g, ''))) return;
+        groupNode.children.forEach((detectorNode, detectorIndex) => {
+          if (!this.hasMesh(detectorNode) || detectorNode.userData.isSelectableRoot) return;
+          const detectorName = detectorNode.name || `SmokeDetector_${String(detectorIndex + 1).padStart(2, '0')}`;
+          this.registerProduct(level, detectorNode, {
+            id: `smoke-detector-${detectorIndex + 1}`,
+            name: detectorName.replace(/[_-]+/g, ' '),
+            category: 'Fire Detection & Alarm',
+            description: 'Ceiling-mounted smoke detector.',
+            manufacturer: 'Fire Detection System'
+          });
+          registered++;
+        });
+      });
+
       // Do not fall back to registering the entire GLB as one selectable asset.
       // If the export contains no separately named/structured parts, it remains
       // walkable but is not treated as one giant product.
