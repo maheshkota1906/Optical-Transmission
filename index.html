@@ -2687,8 +2687,12 @@
         screenTexture.generateMipmaps = true;
         screenTexture.minFilter = THREE.LinearMipmapLinearFilter;
         screenTexture.magFilter = THREE.LinearFilter;
+        // Scale the dashboard down inside the existing monitor UV area and center it.
+        // A dark margin keeps the full dashboard comfortably inside the physical display.
         screenTexture.center.set(0.5, 0.5);
         screenTexture.rotation = Math.PI / 2;
+        screenTexture.repeat.set(0.78, 0.78);
+        screenTexture.offset.set(0.11, 0.11);
         screenTexture.needsUpdate = true;
 
         let matchedScreenMaterials = 0;
