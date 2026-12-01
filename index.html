@@ -2810,23 +2810,32 @@
         });
       });
 
-      // Register each smoke detector instance as its own selectable product.
-      // The GLB groups these meshes under a common SmokeDetectors parent; registering
-      // only that parent makes every click select the whole group instead of one detector.
-      model.traverse((groupNode) => {
-        if (!/^smokedetectors?$/i.test(String(groupNode.name || '').replace(/[ _-]/g, ''))) return;
-        groupNode.children.forEach((detectorNode, detectorIndex) => {
-          if (!this.hasMesh(detectorNode) || detectorNode.userData.isSelectableRoot) return;
-          const detectorName = detectorNode.name || `SmokeDetector_${String(detectorIndex + 1).padStart(2, '0')}`;
-          this.registerProduct(level, detectorNode, {
-            id: `smoke-detector-${detectorIndex + 1}`,
-            name: detectorName.replace(/[_-]+/g, ' '),
-            category: 'Fire Detection & Alarm',
-            description: 'Ceiling-mounted smoke detector.',
-            manufacturer: 'Fire Detection System'
-          });
-          registered++;
+      // Register only the individually named detector nodes. Do not register the
+      // SmokeDetectors collection/container: it can contain a large site hierarchy.
+      const smokeDetectorNodes = [];
+      model.traverse((node) => {
+        if (/^smokedetector[_ -]?0?\d+$/i.test(String(node.name || '')) && this.hasMesh(node)) {
+          smokeDetectorNodes.push(node);
+        }
+      });
+      smokeDetectorNodes.forEach((detectorNode, detectorIndex) => {
+        // The detector's own node is the selectable root; its collection parent is not.
+        for (let parent = detectorNode.parent; parent && parent !== model; parent = parent.parent) {
+          if (/^smokedetectors?$/i.test(String(parent.name || '').replace(/[ _-]/g, ''))) {
+            parent.userData.isSelectableRoot = false;
+            if (parent.userData.product) delete parent.userData.product;
+          }
+        }
+        if (detectorNode.userData.isSelectableRoot) return;
+        const detectorName = detectorNode.name;
+        this.registerProduct(level, detectorNode, {
+          id: `smoke-detector-${detectorIndex + 1}`,
+          name: detectorName.replace(/[_-]+/g, ' '),
+          category: 'Fire Detection & Alarm',
+          description: 'Ceiling-mounted smoke detector.',
+          manufacturer: 'Fire Detection System'
         });
+        registered++;
       });
 
       // Do not fall back to registering the entire GLB as one selectable asset.
@@ -3359,8 +3368,20 @@
       this.updateInspectorTransformValues(this.selectedProduct);
     }
 
-    /* Outline (inverted hull): drawn on hover and while a product is selected */
-    applyHighlight(root) { this.setOutlineRoot(root); this.tint(root); }
+    /* Avoid expensive full-hierarchy outline/tint work on large parent groups.
+       The inspector still opens; visual highlighting is limited to manageable assets. */
+    applyHighlight(root) {
+      if (!root) return;
+      let meshCount = 0;
+      root.traverse((node) => { if (node.isMesh && ++meshCount > 120) return; });
+      if (meshCount > 120) {
+        this.setOutlineRoot(null);
+        this.untint();
+        return;
+      }
+      this.setOutlineRoot(root);
+      this.tint(root);
+    }
     removeHighlight() { this.setOutlineRoot(null); this.untint(); }
 
     /* Selected tint: materials are cloned per selected mesh, so shared materials on other objects never change */
