@@ -819,19 +819,17 @@
       if (!this.synth) return null;
       const vs = this.synth.getVoices(); if (!vs.length) return null;
       const st = this.getSettings ? this.getSettings() : {};
-      // Legacy saved Arabic voice choices are ignored: narration is English-only.
-      if (st.ttsVoice && st.ttsVoice.startsWith('arabic-')) {
-        return vs.find((v) => /^en(-|$)/i.test((v.lang || '').replace(/_/g, '-')) && /natural|online|neural/i.test(v.name))
-          || vs.find((v) => /^en(-|$)/i.test((v.lang || '').replace(/_/g, '-')))
-          || null;
-      }
-      if (st.ttsVoice && st.ttsVoice !== 'default' && st.ttsVoice !== 'google-hindi' && st.ttsVoice !== 'device-default') {
-        const v = vs.find((x) => x.name === st.ttsVoice); if (v) return v;
-      }
-      if (st.ttsVoice === 'device-default') return null;
-
-      const norm = (l) => (l || '').replace('_', '-').toLowerCase();
+      const norm = (l) => (l || '').replace(/_/g, '-').toLowerCase();
       const targetLang = lang || this.defaultLang;
+      const base = norm(targetLang).split('-')[0];
+      // Use a manually selected voice only when it matches the selected component language.
+      // Legacy "arabic-*" settings remain supported as language preferences.
+      if (st.ttsVoice && !st.ttsVoice.startsWith('arabic-') &&
+          st.ttsVoice !== 'default' && st.ttsVoice !== 'google-hindi' && st.ttsVoice !== 'device-default') {
+        const chosen = vs.find((v) => v.name === st.ttsVoice);
+        if (chosen && (!base || norm(chosen.lang).split('-')[0] === base)) return chosen;
+      }
+      if (st.ttsVoice === 'device-default' && !targetLang) return null;
       if (targetLang) {
         const want = norm(targetLang), base = want.split('-')[0];
         const score = (v) => { const n = v.name.toLowerCase(); let k = 0;
@@ -844,9 +842,11 @@
           (v) => base === 'en' && norm(v.lang).startsWith('en'), (v) => base === 'en' && norm(v.lang) === 'hi-in',
           (v) => norm(v.lang).split('-')[0] === base];
         for (const t of tiers) { const c = vs.filter(t); if (c.length) return c.sort((x, y) => score(y) - score(x))[0]; }
+        // Never substitute an unrelated language for a component description.
+        return null;
       }
 
-      // Default: Google Hindi -> any Hindi voice -> Indian English -> device default
+      // No language supplied: retain the original device-friendly defaults.
       const googleHindi = vs.find((v) => /google/i.test(v.name) && (/hindi|हिन्दी/.test(v.name) || norm(v.lang) === 'hi-in' || norm(v.lang).startsWith('hi')));
       if (googleHindi) return googleHindi;
 
@@ -889,20 +889,9 @@
     /* opts: { lang, audio (url of a recorded mp3/ogg - best quality), force (play even if narration is muted) } */
     speak(text, opts = {}) {
       this.stop();
-      const settingsForLanguage = this.getSettings ? this.getSettings() : {};
-      const arabicSelected = !!(settingsForLanguage.ttsVoice && settingsForLanguage.ttsVoice.startsWith('arabic-'));
-      if (arabicSelected && text) {
-        const arabicNarration = {
-          'Here is the Architectural Wool Sofa, upholstered in charcoal tailored wool with ergonomic multi-density foam cushions.': 'هذه أريكة مصممة من الصوف، مكسوة بصوف فحمي أنيق، مع وسائد إسفنجية مريحة متعددة الكثافة.',
-          'The Honed Stone Coffee Table features a natural matte stone surface supported by slender dark architectural steel legs.': 'تتميز طاولة القهوة الحجرية بسطح حجري طبيعي غير لامع، تحمله أرجل فولاذية داكنة ونحيفة بتصميم معماري.',
-          'The Studio Swivel Armchair is engineered for focused spaces, featuring full smooth rotational articulation.': 'صُمم كرسي الاستوديو الدوّار للمساحات المخصصة للعمل والتركيز، مع آلية دوران كاملة وسلسة.',
-          'The Walnut Media Console combines solid warm timber joinery with integrated acoustic slat doors.': 'تجمع خزانة الوسائط المصنوعة من خشب الجوز بين هيكل خشبي متين ودافئ وأبواب شرائحية مدمجة لتحسين الصوتيات.',
-          'Namaste! Welcome to our showroom. Tap any product to hear about it.': 'مرحبًا بكم في صالة العرض. اختاروا أي منتج للاستماع إلى وصفه ومعلوماته.'
-        };
-        text = arabicNarration[text] || (/[\\u0600-\\u06FF]/.test(text) ? text : 'يرجى مراجعة معلومات هذا العنصر المعروضة على الشاشة. اتبعوا تعليمات السلامة والإجراءات المعتمدة في الموقع.');
-        // Use a concrete Arabic locale for Windows/browser speech engines; bare 'ar' can fail to resolve a voice.
-        opts = Object.assign({}, opts, { lang: (settingsForLanguage.ttsVoice === 'arabic-ar' ? 'ar-SA' : settingsForLanguage.ttsVoice.slice(7)), audio: '' });
-      }
+      // Keep the selected component's actual description text and let browser TTS
+      // generate the requested English or Arabic narration.
+      if (opts.lang && /^ar$/i.test(opts.lang)) opts = Object.assign({}, opts, { lang: 'ar-SA' });
       if (!(this.enabled || opts.force)) return;
       if (opts.audio) {
         const a = this.audioEl = new Audio(opts.audio);
@@ -914,8 +903,7 @@
       }
       if (!this.synth || !text) return;
       const st = this.getSettings ? this.getSettings() : {}, voice = this.pickVoice(opts.lang);
-      const selectedArabicLang = st.ttsVoice && st.ttsVoice.startsWith('arabic-') ? st.ttsVoice.slice(7) : '';
-      const lg = opts.lang || selectedArabicLang || this.defaultLang, isLatinText = !/[^\u0000-\u024F\u2000-\u206F\u20B9]/.test(text);
+      const lg = opts.lang || this.defaultLang, isLatinText = !/[^\u0000-\u024F\u2000-\u206F\u20B9]/.test(text);
       const u = this.currentUtterance = new SpeechSynthesisUtterance(isLatinText ? this.numbersToWords(text) : text);
       if (voice) { u.voice = voice; u.lang = voice.lang; } else if (lg) u.lang = lg;   // no voice/lang chosen -> untouched device default
       u.rate = st.ttsRate || 1; u.pitch = st.ttsPitch || 1; u.volume = 1;
@@ -5488,11 +5476,12 @@
         const b = btn('st-seg', false); b.innerHTML = '<i class="fa-solid fa-volume-high"></i> Play';
         b.onclick = () => {
           const voiceChoice = this.settings && this.settings.ttsVoice || '';
-          if (voiceChoice.startsWith('arabic-')) {
-            const lang = voiceChoice.slice(7);
-            this.audioManager.speak('مرحبًا بكم. اختروا عنصرًا للاستماع إلى معلومات عنه. يرجى اتباع إجراءات السلامة المعتمدة في الموقع.', { force: true, lang });
+          const selectedVoice = this.audioManager.synth && this.audioManager.synth.getVoices().find((v) => v.name === voiceChoice);
+          const sampleLang = voiceChoice.startsWith('arabic-') ? voiceChoice.slice(7) : (selectedVoice && selectedVoice.lang) || '';
+          if (ARABIC_LANG.test(sampleLang)) {
+            this.audioManager.speak('مرحبًا بكم. اختروا عنصرًا للاستماع إلى معلومات عنه. يرجى اتباع إجراءات السلامة المعتمدة في الموقع.', { force: true, lang: sampleLang });
           } else {
-            this.audioManager.speak('Namaste! Welcome to our showroom. Tap any product to hear about it.', { force: true });
+            this.audioManager.speak('Namaste! Welcome to our showroom. Tap any product to hear about it.', { force: true, lang: sampleLang || 'en' });
           }
         };
         return row;
@@ -5504,9 +5493,10 @@
           sel.innerHTML = '';
           sel.add(new Option('Google Hindi (Default)', 'google-hindi'));
           sel.add(new Option('Device default', 'device-default'));
-          const ind = vs.filter((v) => INDIAN_LANG.test(v.lang.replace('_', '-'))),
-            oth = vs.filter((v) => !ind.includes(v) && /^en/i.test(v.lang));
-          [['Indian voices', ind], ['English voices', oth]].forEach(([label, list]) => {
+          const arabic = vs.filter((v) => ARABIC_LANG.test((v.lang || '').replace(/_/g, '-')));
+          const ind = vs.filter((v) => INDIAN_LANG.test((v.lang || '').replace(/_/g, '-'))),
+            oth = vs.filter((v) => !ind.includes(v) && !arabic.includes(v) && /^en/i.test(v.lang || ''));
+          [['Arabic voices', arabic], ['Indian voices', ind], ['English voices', oth]].forEach(([label, list]) => {
             if (!list.length) return; const g = document.createElement('optgroup'); g.label = label;
             list.forEach((v) => g.appendChild(new Option(`${v.name} (${v.lang})`, v.name))); sel.appendChild(g);
           });
