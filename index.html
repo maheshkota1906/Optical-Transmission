@@ -2842,6 +2842,26 @@
         });
       });
 
+      // Build a compact pick list from selectable component meshes only.
+      // Exclude collection/container roots when a more specific registered child exists.
+      const registeredModelRoots = level.products.map((p) => p.modelRoot).filter(Boolean);
+      const selectableRootSet = new Set(registeredModelRoots.filter((root) =>
+        !registeredModelRoots.some((other) => other !== root && (() => {
+          for (let p = other.parent; p; p = p.parent) if (p === root) return true;
+          return false;
+        })())
+      ));
+      const selectableMeshSet = new Set();
+      selectableRootSet.forEach((root) => {
+        const stack = [root];
+        while (stack.length) {
+          const node = stack.pop();
+          if (node.isMesh && !node.userData.isOutline) selectableMeshSet.add(node);
+          if (node.children) for (let i = 0; i < node.children.length; i++) stack.push(node.children[i]);
+        }
+      });
+      level.selectableMeshes = Array.from(selectableMeshSet);
+
       // Do not fall back to registering the entire GLB as one selectable asset.
       // If the export contains no separately named/structured parts, it remains
       // walkable but is not treated as one giant product.
@@ -3379,19 +3399,11 @@
       this.updateInspectorTransformValues(this.selectedProduct);
     }
 
-    /* Avoid expensive full-hierarchy outline/tint work on large parent groups.
-       The inspector still opens; visual highlighting is limited to manageable assets. */
+    /* Match the stable WDM inspection behavior: open the inspector without
+       generating per-mesh outline geometry or cloning materials on selection. */
     applyHighlight(root) {
-      if (!root) return;
-      let meshCount = 0;
-      root.traverse((node) => { if (node.isMesh && ++meshCount > 120) return; });
-      if (meshCount > 120) {
-        this.setOutlineRoot(null);
-        this.untint();
-        return;
-      }
-      this.setOutlineRoot(root);
-      this.tint(root);
+      this.setOutlineRoot(null);
+      this.untint();
     }
     removeHighlight() { this.setOutlineRoot(null); this.untint(); }
 
@@ -3454,7 +3466,12 @@
       _screenPointer.set(nx, ny);
       _raycaster.setFromCamera(_screenPointer, this.camera);
       _raycaster.far = APP_CONFIG.interactDistance;
-      const hits = _raycaster.intersectObjects(this.currentLevel.rootGroup.children, true);
+      // Raycast only registered component meshes, not every mesh in the full site.
+      // This prevents a click from forcing Three.js to intersect the entire GLB scene.
+      const pickTargets = this.currentLevel.selectableMeshes;
+      const hits = pickTargets && pickTargets.length
+        ? _raycaster.intersectObjects(pickTargets, false)
+        : _raycaster.intersectObjects(this.currentLevel.rootGroup.children, true);
       for (let i = 0; i < hits.length; i++) {
         const o = hits[i].object;
         if (o.userData.isOutline || !o.visible) continue;
