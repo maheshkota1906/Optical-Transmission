@@ -5683,18 +5683,18 @@
     .ots-audio-controls button:first-child{background:#14b9e8;color:#041722;border-color:#14b9e8}
     .ots-link-info .ots-audio-note{font-size:9px;color:#7f9fb1;margin-top:10px}
     @media(max-width:620px){.ots-link-info{top:110px;right:12px;left:12px;width:auto;padding:15px}.ots-link-info h3{font-size:19px}}
-     /* Clickable site markers sit directly over the AQ and HA labels in the map artwork. */
-     .ots-map-art{position:fixed;z-index:0;inset:0;width:100vw;height:100svh;aspect-ratio:auto;transform:none;pointer-events:none}
-     .ots-map-art .ots-map-image{display:block;width:100%;height:100%;min-height:100svh;object-fit:cover;object-position:center;background:#061522}
-     .ots-location-hit{position:fixed;z-index:75;top:57%;width:clamp(142px,10vw,168px);min-width:142px;min-height:56px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border:1.5px solid rgba(89,220,255,.98);border-radius:13px;background:rgba(2,20,35,.99);color:#eafaff;font:800 14px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 22px rgba(0,190,255,.24);isolation:isolate;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
-     .ots-location-hit:before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#54e3ff;box-shadow:0 0 12px #20d9ff}
-     .ots-location-aq{left:16%}
-     .ots-location-ha{left:84%}
-     .ots-location-hit:hover{transform:translate(-50%,-50%) translateY(-3px);border-color:#fff;background:rgba(2,20,35,1);box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 30px rgba(0,210,255,.55)}
-     .ots-location-hit:focus-visible{outline:3px solid #fff;outline-offset:4px}
-     .ots-location-hit:active{transform:translate(-50%,-50%) scale(.96)}
-     @media(max-width:620px){.ots-location-hit{width:132px;min-width:132px;min-height:50px;padding:11px 14px;font-size:12px;top:58%}.ots-location-aq{left:16%}.ots-location-ha{left:84%}}
-
+     /* Preserve the original artwork aspect ratio; avoid cover-cropping and stretching. */
+     .ots-map-art{position:fixed;z-index:0;inset:0;width:100vw;height:100svh;pointer-events:none;overflow:hidden}
+     .ots-map-art .ots-map-image{position:absolute;display:block;width:100vw;height:auto;max-width:none;max-height:none;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain;object-position:center;background:#061522;image-rendering:auto}
+     /* The AQ / HA buttons are baked into the image; these transparent hit areas make them clickable without duplicates. */
+     .ots-location-hit{position:fixed;z-index:75;top:57.2%;width:clamp(112px,7.42vw,152px);min-width:112px;height:clamp(40px,4.55vw,52px);min-height:40px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:transparent;color:transparent;font:800 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:none;isolation:isolate}
+     .ots-location-hit:before{content:none}
+     .ots-location-aq{left:15.75%;right:auto}
+     .ots-location-ha{left:auto;right:15.75%}
+     .ots-location-hit:hover{transform:translate(-50%,-50%);background:rgba(40,210,255,.08);box-shadow:0 0 0 2px rgba(89,220,255,.65),0 0 20px rgba(0,210,255,.22)}
+     .ots-location-hit:focus-visible{outline:3px solid #fff;outline-offset:3px}
+     .ots-location-hit:active{transform:translate(-50%,-50%) scale(.97)}
+     @media(max-width:620px){.ots-location-hit{width:clamp(100px,29vw,132px);height:44px;min-height:44px;top:57.2%}.ots-location-aq{left:15.75%;right:auto}.ots-location-ha{left:auto;right:15.75%}}
   </style>
 
   <section id="site-selection-screen" aria-label="Optical Transmission site selection" aria-hidden="true">
