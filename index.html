@@ -5929,24 +5929,43 @@
 
       siteScreen.querySelectorAll('[data-optical-site]').forEach(button => {
         button.addEventListener('click', async () => {
+          if (button.disabled) return;
           if (routeInfo) routeInfo.hidden = true;
           stopNarration();
+
+          // Do not dismiss the site-selection screen before the GLB has loaded.
+          // openOpticalSampleRoom() closes this screen only after a successful load.
           const site = button.dataset.opticalSite === 'HA' ? 'HA' : 'AQ';
-          window.selectedOpticalSite = site;
-          document.documentElement.dataset.opticalSite = site.toLowerCase();
-
-          siteScreen.classList.remove('is-open');
-          siteScreen.setAttribute('aria-hidden', 'true');
-
-          // Both site choices stay in this walkthrough and load the existing optimized GLB.
-          // The HCIA client is presented by client-ui-bridge.js as a floating panel,
-          // not as a second standalone room or a page navigation.
           const app = window.app;
           if (!app || typeof app.openOpticalSampleRoom !== 'function') {
-            console.error('Walkthrough application is not ready.');
+            console.error('[Optical Transmission] Walkthrough application is not ready.');
+            const copy = button.querySelector('.ots-site-copy small');
+            if (copy) copy.textContent = 'Application is still starting. Please try again in a moment.';
             return;
           }
-          await app.openOpticalSampleRoom(site, site === 'HA' ? 'server' : 'optical');
+
+          const originalText = button.querySelector('.ots-site-copy small')?.textContent || 'Enter this optical transmission site';
+          const label = button.querySelector('.ots-site-copy small');
+          button.disabled = true;
+          if (label) label.textContent = 'Loading ' + site + ' site…';
+          button.setAttribute('aria-busy', 'true');
+
+          try {
+            window.selectedOpticalSite = site;
+            document.documentElement.dataset.opticalSite = site.toLowerCase();
+            const loadedLevel = await app.openOpticalSampleRoom(site, site === 'HA' ? 'server' : 'optical');
+            if (!loadedLevel) {
+              if (label) label.textContent = 'Could not load. Check the room GLB and try again.';
+              return;
+            }
+          } catch (error) {
+            console.error('[Optical Transmission] Site could not be opened:', error);
+            if (label) label.textContent = 'Could not load. Please try again.';
+          } finally {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            if (label && label.textContent === 'Loading ' + site + ' site…') label.textContent = originalText;
+          }
         });
       });
     })();
