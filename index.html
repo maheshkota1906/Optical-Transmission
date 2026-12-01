@@ -5863,6 +5863,54 @@
       .ots-site-button{min-height:68px}
     }
   </style>
+  <style>
+    /* Final site-selection layout: full-screen artwork with AQ / HA actions directly below it. */
+    #site-selection-screen.is-open{position:fixed;inset:0;width:100vw;height:100vh;height:100svh;overflow:hidden!important}
+    #site-selection-screen .ots-wrap{
+      box-sizing:border-box;position:relative;z-index:2;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      width:100%;max-width:none;height:100vh;height:100svh;min-height:0;
+      margin:0;padding:clamp(10px,1.5vh,18px) clamp(12px,2vw,30px) max(10px,env(safe-area-inset-bottom));
+      gap:clamp(7px,1.1vh,12px)
+    }
+    #site-selection-screen .ots-map-frame{
+      position:relative;inset:auto;z-index:1;flex:1 1 auto;
+      width:100%;height:auto;min-height:0;max-height:none;
+      overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none
+    }
+    #site-selection-screen .ots-map-frame:before{display:none}
+    #site-selection-screen .ots-map-frame:after{display:none}
+    #site-selection-screen .ots-map-art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+    #site-selection-screen .ots-map-art .ots-map-image{
+      position:absolute;display:block;left:50%;top:50%;transform:translate(-50%,-50%);
+      width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;
+      object-fit:contain;object-position:center;background:transparent
+    }
+    #site-selection-screen .ots-link-hotspots{position:absolute;inset:0;width:100%;height:100%}
+    #site-selection-screen .ots-choice-label{flex:none;margin:0;text-align:center;font-size:10px;line-height:1.2}
+    #site-selection-screen .ots-site-grid{
+      flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;width:min(760px,100%);margin:0 auto
+    }
+    #site-selection-screen .ots-site-button{min-height:76px;padding:11px 18px}
+    #site-selection-screen #ots-link-info{z-index:80}
+    @media(max-width:620px){
+      #site-selection-screen .ots-wrap{padding:8px 10px max(10px,env(safe-area-inset-bottom));gap:8px}
+      #site-selection-screen .ots-map-frame{flex:1 1 auto;min-height:0}
+      #site-selection-screen .ots-site-grid{grid-template-columns:1fr;width:min(440px,100%);gap:8px}
+      #site-selection-screen .ots-site-button{min-height:58px;padding:8px 12px}
+      #site-selection-screen .ots-site-code{width:40px;height:40px}
+      #site-selection-screen .ots-site-copy strong{font-size:16px}
+      #site-selection-screen .ots-site-copy small{font-size:10px}
+      #site-selection-screen .ots-choice-label{font-size:9px;letter-spacing:.16em}
+    }
+    @media(max-height:620px) and (min-width:621px){
+      #site-selection-screen .ots-wrap{padding-top:6px;padding-bottom:6px;gap:5px}
+      #site-selection-screen .ots-site-button{min-height:56px;padding:7px 14px}
+      #site-selection-screen .ots-site-code{width:40px;height:40px}
+      #site-selection-screen .ots-choice-label{font-size:9px}
+    }
+  </style>
 
   <section id="site-selection-screen" aria-label="Optical Transmission site selection" aria-hidden="true">
     <div class="ots-wrap">
