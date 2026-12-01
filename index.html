@@ -1485,9 +1485,33 @@
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 0.82;
       this.renderer.outputEncoding = THREE.sRGBEncoding; // correct colour: textures look as authored
-      this.scene.environment = buildEnvTexture(this.renderer);
-      // Load the optional photographic HDRI after the primary GLB is interactive.
+
+      // The procedural PMREM is a GPU-heavy enhancement and must never block
+      // application startup. If a browser/GPU cannot compile it, keep the
+      // renderer running with the built-in lights and continue to the site UI.
+      this.scene.environment = null;
       this.updateRendererDPR();
+      const buildEnvironmentSafely = () => {
+        if (!this.renderer || !this.scene || this.scene.environment) return;
+        try {
+          this.scene.environment = buildEnvTexture(this.renderer);
+          this.scene.traverse((o) => {
+            if (!o.material) return;
+            [].concat(o.material).forEach((m) => {
+              if (m && m.isMeshStandardMaterial) m.needsUpdate = true;
+            });
+          });
+          console.info('[Environment] Procedural reflections initialized.');
+        } catch (error) {
+          console.warn('[Environment] Reflection setup skipped; continuing with standard lighting.', error);
+        }
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(buildEnvironmentSafely, { timeout: 2500 });
+      } else {
+        window.setTimeout(buildEnvironmentSafely, 500);
+      }
+      // Load the optional photographic HDRI after the primary GLB is interactive.
       container.appendChild(this.renderer.domElement);
 
       const lockEl = this.renderer.domElement;
