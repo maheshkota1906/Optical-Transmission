@@ -3296,8 +3296,38 @@
           assetKey = resolveDescriptionKey(node.name);
         });
       }
-      const arabicDescription = descriptions[assetKey];
-      const englishDescription = englishDescriptions[assetKey];
+      // Resolve the working WDM child-board descriptions from the bilingual Excel content.
+      // These selected products use IDs assigned during WDM child registration.
+      const wdmComponentKey = (() => {
+        const id = String(product.id || '').toLowerCase();
+        if (id.startsWith('wdm-ast2-') || id === 'wdm-ast2') return 'ast2';
+        if (id.startsWith('wdm-aux-') || id === 'wdm-aux') return 'aux';
+        if (id.startsWith('wdm-dapxf-') || id === 'wdm-dapxf') return 'dapxf';
+        if (id.startsWith('wdm-dap-') || id === 'wdm-dap') return 'dap';
+        if (id.startsWith('wdm-opm8-') || id === 'wdm-opm8') return 'opm8';
+        if (id.startsWith('wdm-piu-') || id === 'wdm-piu') return 'piu';
+        if (id.startsWith('wdm-scc-') || id === 'wdm-scc') return 'scc';
+        if (id.startsWith('wdm-sm-optix-') || id === 'wdm-sm-optix') return 'smoptix';
+        if (id.startsWith('wdm-spare-board-') || id === 'wdm-spare-board') return 'spare';
+        if (id.startsWith('wdm-tmd20-') || id === 'wdm-tmd20') return 'tmd20';
+        if (id.startsWith('wdm-wsmd9-') || id === 'wdm-wsmd9') return 'wsmd9';
+        return '';
+      })();
+      const wdmArabicDescriptions = {
+        ast2: 'لوحة تُرسل وتستقبل القناة الإشرافية الضوئية (OSC) على طول موجي مخصّص خارج نطاق قنوات الخدمة، لنقل رسائل الإدارة والتحكم بين المواقع المتجاورة، إضافة إلى نقل معلومات التوقيت والتزامن. بفضلها يدير نظام NCE العناصر البعيدة عبر العنصر البوابي دون الحاجة إلى وصلة DCN مستقلة في كل موقع، وتظهر عليها منافذ LC وفتحة لوحدة SFP.',
+        aux: 'لوحة توفّر الواجهات الخارجية المساندة لعنصر الشبكة، مثل منافذ الإيثرنت للإدارة وربط الشلفات، ومداخل الإنذارات الخارجية ومخارجها، وواجهات الساعة والتوقيت (يظهر في الصورة موصل محوري لإشارة التوقيت). تتيح هذه الواجهات ربط الشلف بأنظمة المراقبة البيئية في الموقع وبمصادر التزامن، وتوسيع منظومة الإدارة لتشمل أكثر من شلف.',
+        dap: 'لوحة تكبير ضوئي من نوع EDFA تُضخّم جميع الأطوال الموجية معاً في المجال الضوئي دون تحويلها إلى إشارة كهربائية، وتجمع وظيفتي مكبّر الإرسال (Booster) ومكبّر الاستقبال (Pre-amplifier) على خط الألياف. تعوّض فقد المسار البالغ 44 كم، إذ يبلغ فقد الألياف في التصميم 11 dB (44 × 0.25 dB/km)، وتصل ميزانية الفقد إلى 16 dB بعد إضافة هامش 5 dB.',
+        dapxf: 'إصدار من عائلة لوحات التكبير DAP بمواصفات موسّعة، يؤدي وظيفة تكبير الإشارة الضوئية متعددة الأطوال الموجية على الخط في اتجاه آخر من اتجاهات العقدة. يُستخدم إلى جانب لوحة DAP لتغطية اتجاهي الخط أو المسارين، ويُتيح للمتدرّب مقارنة لوحات التكبير المختلفة في الشلف نفسه، مع الرجوع إلى دليل العتاد من Huawei لمعرفة الفروق التفصيلية في الكسب وقدرة الخرج.',
+        opm8: 'لوحة تحليل طيفي تراقب ثمانية نقاط ضوئية (IN1–IN8) مأخوذة عادةً من منافذ المراقبة في المكبّرات، وتقيس لكل قناة قدرتها الضوئية وطولها الموجي المركزي ونسبة الإشارة إلى الضوضاء الضوئية (OSNR). تُمكّن مهندس التشغيل من اكتشاف تدهور الأداء قبل تأثّر الخدمة، ومقارنة القيم المقاسة بالقيمة المرجعية للتصميم (OSNR = 31.5 dB).',
+        piu: 'لوحة تستقبل جهد ‎-48 فولت من قواطع وحدة DPDU، وتقوم بترشيحه وحمايته من الارتفاعات المفاجئة، ثم توزيعه على اللوحة الخلفية (Backplane) لتغذية جميع الكروت. يحتوي كل شلف على لوحتي PIU: الأولى للمصدر A والثانية للمصدر B، وتعملان بنظام تكرار بحيث يكفي أي منهما وحده لتشغيل الشلف كاملاً.',
+        scc: 'تمثّل «عقل» عنصر الشبكة؛ إذ تخزّن قاعدة بيانات الإعدادات، وتجمع الإنذارات وبيانات الأداء من جميع الكروت، وتتواصل مع نظام NCE عبر منفذ الإدارة NM_ETH، وتعالج رسائل الإدارة الواردة عبر القناة الإشرافية الضوئية. وتظهر على واجهتها منافذ NM_ETH وALMI وALMO وOAM وUSB. وتشغل في الصورة نصف فتحة بفضل فاصل الفتحات (Slot Splitter).',
+        smoptix: 'لوحة خدمة من الطبقة الكهربائية (Ponder) تستقبل خدمات العميل من نوع 100GE و10GE وتحمّلها داخل إطارات OTN، ثم ترسلها على طول موجي واحد بسعة 200G على جهة الخط. وفق التصميم المرجعي تتكوّن كل مجموعة خدمة من منفذ 100GE وعشرة منافذ 10GE بإجمالي 200G، وبمجموعتين تبلغ السعة الكلية المطلوبة 400G.',
+        spare: 'شلف M12 مجهّز بمجموعة من الكروت الاحتياطية المطابقة لأنواع الكروت العاملة، مثل كروت الخدمة والتكبير والتحكم. يمكن تشغيله لاختبار سلامة الكروت وتحديث برمجياتها قبل الحاجة إليها، فيكون الكرت جاهزاً للتركيب الفوري عند حدوث عطل. ويتماشى ذلك مع متطلب التصميم المرجعي بتوفير احتياطي بنسبة 10%.',
+        tmd20: 'لوحة تجميع وفصل الأطوال الموجية؛ ففي اتجاه الإرسال تجمع حتى 20 طولاً موجياً قادماً من كروت الخدمة في ليف واحد، وفي اتجاه الاستقبال تفصلها وتوجّه كل طول موجي إلى الكرت الخاص به. تتوافق سعتها مع متطلب التصميم المرجعي بالبدء بعشرين قناة ضمن نظام قابل للترقية إلى 96 قناة دون التأثير على الخدمة، وتظهر منافذها من نوع LC في عمودين.',
+        wsmd9: 'لوحة ROADM مبنية على تقنية المحوّل الانتقائي للأطوال الموجية (WSS) بتسعة اتجاهات، تتيح توجيه أي طول موجي إلى أي منفذ أو اتجاه، أو إضافته أو إسقاطه، إلكترونياً عبر نظام NCE ودون تغيير يدوي في التوصيلات. تشغل في الصورة فتحة مزدوجة العرض (04–05)، وتمثّل الأساس لمرونة الشبكة وتوسعتها المستقبلية نحو بنية CDC عند الحاجة، كما ورد في التصميم المرجعي.'
+      };
+      const arabicDescription = descriptions[assetKey] || wdmArabicDescriptions[wdmComponentKey];
+      const englishDescription = englishDescriptions[assetKey] || (wdmComponentKey ? product.description : '');
       product.descriptionArabic = arabicDescription || 'هذا أحد مكونات موقع الاتصالات. راجع مخططات الموقع وتعليمات الشركة المصنّعة، واتبع إجراءات السلامة المعتمدة قبل التعامل مع هذا المكوّن.';
       product.descriptionEnglish = englishDescription || 'This is a component of the telecom site. Refer to the site drawings and manufacturer instructions, and follow approved safety procedures before handling this component.';
       const languageSelect = document.getElementById('description-language');
