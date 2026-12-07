@@ -2763,6 +2763,15 @@
       const registeredRoots = new Set(level.products.map((product) => product.modelRoot));
       model.traverse((rackNode) => {
         if (compactNodeName(rackNode.name) !== 'dcnrack42u') return;
+        // Register the DCN rack itself as a selectable parent product.
+        // Its existing bilingual description is resolved by the dcnrack42u key.
+        if (!registeredRoots.has(rackNode)) {
+          this.registerProduct(level, rackNode, {
+            id: 'dcn-rack-42u', name: 'DCN Rack (42U)', category: 'DCN Equipment',
+            description: '42U Data Communication Network equipment rack.', manufacturer: 'Cisco'
+          });
+          registeredRoots.add(rackNode);
+        }
         // Cache mesh-bearing ancestors in one pass; avoid repeated full subtree scans.
         const meshBearingNodes = new Set();
         rackNode.traverse((node) => {
@@ -2806,6 +2815,15 @@
       const wdmRackNames = new Set(['wdmrackworking', 'wdmcabinetworking', 'wdmcabinetworking']);
       model.traverse((rackNode) => {
         if (!wdmRackNames.has(compactNodeName(rackNode.name))) return;
+        // Register the working WDM cabinet as a selectable parent product.
+        // Its existing bilingual description is resolved by the wdmcabinetworking key.
+        if (!registeredRoots.has(rackNode)) {
+          this.registerProduct(level, rackNode, {
+            id: 'wdm-rack-working', name: 'WDM Cabinet (Working)', category: 'WDM Equipment',
+            description: 'Working optical transmission cabinet.', manufacturer: 'Huawei'
+          });
+          registeredRoots.add(rackNode);
+        }
         const meshBearingNodes = new Set();
         rackNode.traverse((node) => {
           if (!node.isMesh) return;
@@ -2856,20 +2874,16 @@
         });
       });
 
-      // Build a compact pick list from selectable component meshes only.
-      // Exclude collection/container roots when a more specific registered child exists.
+      // Build the pick list for every registered product, including parent racks.
+      // While collecting a parent's meshes, stop at nested selectable child roots so
+      // child equipment remains independently selectable and is not swallowed by its parent.
       const registeredModelRoots = level.products.map((p) => p.modelRoot).filter(Boolean);
-      const selectableRootSet = new Set(registeredModelRoots.filter((root) =>
-        !registeredModelRoots.some((other) => other !== root && (() => {
-          for (let p = other.parent; p; p = p.parent) if (p === root) return true;
-          return false;
-        })())
-      ));
       const selectableMeshSet = new Set();
-      selectableRootSet.forEach((root) => {
+      registeredModelRoots.forEach((root) => {
         const stack = [root];
         while (stack.length) {
           const node = stack.pop();
+          if (node !== root && node.userData && node.userData.isSelectableRoot) continue;
           if (node.isMesh && !node.userData.isOutline) selectableMeshSet.add(node);
           if (node.children) for (let i = 0; i < node.children.length; i++) stack.push(node.children[i]);
         }
