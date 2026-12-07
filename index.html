@@ -3301,8 +3301,19 @@
       // Resolve the selected root first. A DCN rack can contain a very large
       // hierarchy, and its own name already identifies the correct description.
       const selectedNameKey = normalizedAssetName(productRoot.name || product.name);
+      const selectedProductId = String(product.id || '').toLowerCase();
+      const isWdmOsnSubrack = selectedProductId.startsWith('wdm-osn9800-m12-') ||
+        selectedProductId === 'wdm-osn9800-m12' ||
+        /^huaweioptixosn9800m12subrack(?:\d+)?$/.test(selectedNameKey) ||
+        /^osn9800m12subrack(?:\d+)?$/.test(selectedNameKey);
       const isSpareWdmCabinet = /^(sparewdmcabinet|wdmcabinetspare|sparewdmrack)$/.test(selectedNameKey);
-      const directAssetKey = isLargeDcnRack ? 'dcnrack42u' : (isSpareWdmCabinet ? 'sparewdmcabinet' : (isLargeWdmRack ? 'wdmcabinetworking' : (assetKeys.map(resolveDescriptionKey).find(Boolean) || '')));
+      // Resolve a selected OSN 9800 M12 subrack by its own identity before
+      // traversing its children; otherwise the first board (e.g. M520SM)
+      // can incorrectly supply the subrack's description.
+      const directAssetKey = isLargeDcnRack ? 'dcnrack42u' :
+        (isSpareWdmCabinet ? 'sparewdmcabinet' :
+        (isLargeWdmRack ? 'wdmcabinetworking' :
+        (isWdmOsnSubrack ? 'wdmosn9800m12subrack' : (assetKeys.map(resolveDescriptionKey).find(Boolean) || ''))));
       let assetKey = directAssetKey;
       if (!assetKey && !isLargeDcnRack && !isLargeWdmRack && !isSmokeDetectorAsset && !isSmokeDetectorCollection) {
         productRoot.traverse((node) => {
