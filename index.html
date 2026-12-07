@@ -3163,6 +3163,12 @@
       // Treat the cabinet as a container during inspection; its registered
       // DPDU, breakers, fan trays and OSN subracks remain independently selectable.
       const compactSelectedName = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const selectedNameKey = normalizedAssetName(productRoot.name || product.name);
+      const selectedProductId = String(product.id || '').toLowerCase();
+      const isWdmOsnSubrack = selectedProductId.startsWith('wdm-osn9800-m12-') ||
+        selectedProductId === 'wdm-osn9800-m12' ||
+        /^huaweioptixosn9800m12subrack(?:\d+)?$/.test(selectedNameKey) ||
+        /^osn9800m12subrack(?:\d+)?$/.test(selectedNameKey);
       const isLargeWdmRack = [productRoot.name, product.name].some((name) => {
         const key = compactSelectedName(name).replace(/\\d+$/, '');
         return key.startsWith('wdmrackworking') || key.startsWith('wdmcabinetworking') ||
@@ -3299,12 +3305,6 @@
       };
       // Resolve the selected root first. A DCN rack can contain a very large
       // hierarchy, and its own name already identifies the correct description.
-      const selectedNameKey = normalizedAssetName(productRoot.name || product.name);
-      const selectedProductId = String(product.id || '').toLowerCase();
-      const isWdmOsnSubrack = selectedProductId.startsWith('wdm-osn9800-m12-') ||
-        selectedProductId === 'wdm-osn9800-m12' ||
-        /^huaweioptixosn9800m12subrack(?:\d+)?$/.test(selectedNameKey) ||
-        /^osn9800m12subrack(?:\d+)?$/.test(selectedNameKey);
       const isSpareWdmCabinet = /^(sparewdmcabinet|wdmcabinetspare|sparewdmrack)$/.test(selectedNameKey);
       // Resolve a selected OSN 9800 M12 subrack by its own identity before
       // traversing its children; otherwise the first board (e.g. M520SM)
@@ -3373,13 +3373,13 @@
       // Large DCN/WDM cabinets are static containers with dense GLB hierarchies.
       // Avoid per-mesh snapshots, ATS discovery and duplicate outline work for them.
       // Their separately registered child devices remain independently selectable.
-      if (!isLargeDcnRack && !isLargeWdmRack && !isSmokeDetectorAsset && !isSmokeDetectorCollection) {
+      if (!isLargeDcnRack && !isLargeWdmRack && !isWdmOsnSubrack && !isSmokeDetectorAsset && !isSmokeDetectorCollection) {
         this.snapshotRestPose(product);
         this.setupAtsDoorAnimation(productRoot);
       }
       this.spin = { target: productRoot.rotation.y, vel: 0, last: 0, touching: false };
       this.updateInspectorUI(product);
-      if (isLargeDcnRack || isLargeWdmRack || isSmokeDetectorAsset || isSmokeDetectorCollection || productRoot.userData.isAtsCabinet) {
+      if (isLargeDcnRack || isLargeWdmRack || isWdmOsnSubrack || isSmokeDetectorAsset || isSmokeDetectorCollection || productRoot.userData.isAtsCabinet) {
         // ATS is inspectable without the orange outline/tint obscuring the door motion.
         this.hideFocusOutline = true;
         this.setOutlineRoot(null);
