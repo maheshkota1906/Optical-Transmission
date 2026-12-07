@@ -3338,6 +3338,9 @@
       product.lang = descriptionLanguage;
       product._forceNarrationOnSelect = false;
       this.selectedProduct = product;
+      // These named WDM subrack entries represent documentation/board plans,
+      // not inspectable 3D board models. Hide only their inspector viewport.
+      product._hide3DPreview = /^wdm-(?:ast2|aux|dap|dapxf|opm8|piu|scc|sm-optix|spare|spare-board|tmd20|wsmd9)(?:-|$)/i.test(String(product.id || ''));
       this.selectedInitialSnapshot = this.captureTransformSnapshot(productRoot);
 
       // Capture exact walk state before entering inspection
@@ -4930,8 +4933,15 @@
       ui.slides.innerHTML = ''; ui.dots.innerHTML = '';
       this.slideCount = 0; this.slideIdx = 0;
       const list = (images || []).filter(Boolean);
-      ui.slideshow.classList.toggle('hidden', !!list.length);
       ui.prev.classList.add('hidden'); ui.next.classList.add('hidden');
+      if (this.selectedProduct && this.selectedProduct._hide3DPreview) {
+        // Keep descriptions and all other inspector controls, but omit the
+        // image/3D viewport for the WDM board-plan entries only.
+        ui.slideshow.classList.remove('preview-on');
+        ui.slideshow.classList.add('hidden');
+        return;
+      }
+      ui.slideshow.classList.toggle('hidden', !!list.length);
       if (!list.length) return this.showPreview();
       Promise.all(list.map((src) => new Promise((res) => { const i = new Image(); i.onload = () => res(src); i.onerror = () => res(null); i.src = src; })))
         .then((found) => {
