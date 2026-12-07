@@ -1886,6 +1886,11 @@
       _box.setFromObject(modelRoot);
       const intrinsicSize = new THREE.Vector3();
       _box.getSize(intrinsicSize);
+      // Cache bounds in the product root's local space. Reuse these during
+      // inspection instead of traversing dense GLB hierarchies every frame.
+      const intrinsicBounds = _box.clone();
+      const inverseRootMatrix = modelRoot.matrixWorld.clone().invert();
+      intrinsicBounds.applyMatrix4(inverseRootMatrix);
 
       // Restore position
       modelRoot.position.copy(origPos);
@@ -1906,6 +1911,7 @@
         audio: metadata.audio || '', lang: metadata.lang || '',
         animCfg: metadata.animCfg, animLoop: metadata.animLoop !== false, clips: [], animState: 'idle',
         intrinsicDimensions: intrinsicSize,
+        intrinsicBounds: intrinsicBounds,
         modelRoot: modelRoot
       };
 
@@ -3590,7 +3596,12 @@
       this.setOutlineRoot(null);
       this.untint();
 
-      _box.setFromObject(root);
+      root.updateWorldMatrix(true, false);
+      if (this.selectedProduct.intrinsicBounds) {
+        _box.copy(this.selectedProduct.intrinsicBounds).applyMatrix4(root.matrixWorld);
+      } else {
+        _box.setFromObject(root);
+      }
       const center = new THREE.Vector3();
       const size = new THREE.Vector3();
       _box.getCenter(center);
@@ -5056,6 +5067,10 @@
       const selectedName = String(this.selectedProduct.name || root.name || '');
       const selectedId = String(this.selectedProduct.id || '').toLowerCase();
       const compactPreviewName = selectedName.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/\\d+$/, '');
+      const isWdmOsnSubrack = selectedId.startsWith('wdm-osn9800-m12-') ||
+        selectedId === 'wdm-osn9800-m12' ||
+        /^huaweioptixosn9800m12subrack(?:\\d+)?$/i.test(compactPreviewName) ||
+        /^osn9800m12subrack(?:\\d+)?$/i.test(compactPreviewName);
       const isWdmContainer = compactPreviewName.startsWith('wdmrackworking') ||
         compactPreviewName.startsWith('wdmcabinetworking') ||
         compactPreviewName.startsWith('wdmworkingrack') ||
@@ -5063,7 +5078,7 @@
         compactPreviewName.startsWith('workingwdmcabinet') ||
         /^wdm[-_]?rack[-_]?working(?:[-_]?\\d+)?$/i.test(selectedId);
       if (/^dcn[ _-]*rack[ _-]*\(?[ _-]*42u\)?$/i.test(selectedName.trim()) ||
-          selectedId === 'dcn-rack-42u' || isWdmContainer) {
+          selectedId === 'dcn-rack-42u' || isWdmContainer || isWdmOsnSubrack) {
         if (this.preview) this.preview.active = false;
         if (this.ui && this.ui.slideshow) {
           this.ui.slideshow.classList.remove('preview-on');
@@ -5176,7 +5191,13 @@
       const ui = this.ui;
       if (!this.selectedProduct || ui.root.classList.contains('hidden')) return;
       this.camera.updateMatrixWorld();
-      _box.setFromObject(this.selectedProduct.modelRoot);
+      const selectedRoot = this.selectedProduct.modelRoot;
+      selectedRoot.updateWorldMatrix(true, false);
+      if (this.selectedProduct.intrinsicBounds) {
+        _box.copy(this.selectedProduct.intrinsicBounds).applyMatrix4(selectedRoot.matrixWorld);
+      } else {
+        _box.setFromObject(selectedRoot);
+      }
       const w = window.innerWidth, h = window.innerHeight;
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, behind = false;
       for (let i = 0; i < 8; i++) {
@@ -5287,7 +5308,14 @@
       if (sp) {
         const on = !!(this.selectedProduct && this.settings.spotlight);
         if (on) {
-          _box.setFromObject(this.selectedProduct.modelRoot); _box.getCenter(_v2); _box.getSize(_v3);
+          const selectedRoot = this.selectedProduct.modelRoot;
+          selectedRoot.updateWorldMatrix(true, false);
+          if (this.selectedProduct.intrinsicBounds) {
+            _box.copy(this.selectedProduct.intrinsicBounds).applyMatrix4(selectedRoot.matrixWorld);
+          } else {
+            _box.setFromObject(selectedRoot);
+          }
+          _box.getCenter(_v2); _box.getSize(_v3);
           sp.position.set(_v2.x, _box.max.y + 1.8 + _v3.y * 0.5, _v2.z + 0.001); sp.target.position.copy(_v2); sp.target.updateMatrixWorld();
         }
         sp.intensity += ((on ? 1.6 : 0) - sp.intensity) * (1 - Math.exp(-6 * delta));
