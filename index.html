@@ -2112,7 +2112,7 @@
         server: 'Server Room', ups: 'UPS & Battery Room', monitoring: 'Network Monitoring Room'
       };
       const levelName = code === 'AQ' ? 'AQ Site · Server Room' : 'HA Site · Server Room';
-      const replacementPath = 'Assets/Rooms/ServerRoom_Optimized_under25MB.glb';
+      const replacementPath = 'Assets/Rooms/ServerRoom_Optimized_Under25MB.glb';
       const fileName = replacementPath.split('/').pop();
 
       // AQ and HA currently use the same room GLB. Reuse the parsed scene
@@ -2178,7 +2178,7 @@
       } catch (err) {
         console.error('[Optical Transmission] Your ServerRoom GLB could not be loaded; refusing to show the old placeholder room.', err);
         this.hideLoading();
-        alert('Your ServerRoom GLB could not be loaded. Check the deployed file Assets/Rooms/ServerRoom_Optimized_under25MB.glb and refresh. No placeholder room will be shown.');
+        alert('Your ServerRoom GLB could not be loaded. Check the deployed file Assets/Rooms/ServerRoom_Optimized_Under25MB.glb and refresh. No placeholder room will be shown.');
         return null;
       }
       const level = new Level('sample-' + code.toLowerCase() + '-' + key, levelName);
