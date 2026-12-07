@@ -3163,7 +3163,7 @@
       // Treat the cabinet as a container during inspection; its registered
       // DPDU, breakers, fan trays and OSN subracks remain independently selectable.
       const compactSelectedName = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const selectedNameKey = normalizedAssetName(productRoot.name || product.name);
+      const selectedNameKey = compactSelectedName(productRoot.name || product.name).replace(/\\d+$/, '');
       const selectedProductId = String(product.id || '').toLowerCase();
       const isWdmOsnSubrack = selectedProductId.startsWith('wdm-osn9800-m12-') ||
         selectedProductId === 'wdm-osn9800-m12' ||
