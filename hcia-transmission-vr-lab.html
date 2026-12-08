@@ -823,8 +823,10 @@ function toggleProcedurePlayback(){
   startProcedurePlayback(PROCEDURE_STEP);
 }
 function changeProcedure(index){
+  PROCEDURE_PLAYING=false;
   PROCEDURE_INDEX=Math.max(0,Math.min(PROJECT_PROCEDURES.length-1,index));
-  PROCEDURE_STEP=0;PROCEDURE_PROGRESS=0;startProcedurePlayback(0);
+  PROCEDURE_STEP=0;PROCEDURE_PROGRESS=0;
+  draw();
 }
 function procedureTokenKey(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function procedureTokensMatch(tokens){
@@ -998,8 +1000,8 @@ function drawSiteProcedureDiagram(proc){
 }
 function appProcedures(){
   appHeader('Site Working Procedures','2D equipment layout and animated end-to-end operation','#0F8B82');
-  if(!PROCEDURE_PLAY_INITIALIZED){PROCEDURE_PLAY_INITIALIZED=true;startProcedurePlayback(0,false);}
-  updateProcedurePlayback();
+  PROCEDURE_PLAYING=false;
+  PROCEDURE_PLAY_INITIALIZED=true;
   const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX],step=proc.steps[PROCEDURE_STEP];
   const tabX=MX+14,tabY=MY+65,tabW=(MW-28-35)/8,tabH=38;
   const shortNames=['01  SITE READINESS','02  DC POWER','03  ODF FIBRE','04  OSN SETUP','05  DCN PATH','06  OTN / WDM','07  TESTING','08  ALARMS'];
@@ -1016,14 +1018,13 @@ function appProcedures(){
   const cx=fx+590,cy=fy+22,gap=6;
   const target=findProcedureProduct(step[2]||[]);
   B(cx,cy,72,32,'← PREV',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:10,id:'site-procedure-prev',disabled:PROCEDURE_STEP===0,r:6});
-  B(cx+78,cy,104,32,PROCEDURE_PLAYING?'Ⅱ  PAUSE':PROCEDURE_PROGRESS>=1?'↻  REPLAY':'▶  PLAY',toggleProcedurePlayback,{bg:'#0F766E',size:10,id:'site-procedure-play',r:6});
-  B(cx+188,cy,72,32,'NEXT →',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:10,id:'site-procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1,r:6});
+  B(cx+78,cy,86,32,'NEXT →',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:10,id:'site-procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1,r:6});
   const complete=PROCEDURE_COMPLETED.has(proc.id+':'+PROCEDURE_STEP);
-  B(cx+266,cy,112,32,complete?'✓ DONE':'MARK DONE',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#B77720',size:10,id:'site-procedure-complete',r:6});
-  B(cx+384,cy,fw-(cx-fx)-384,32,target?'VIEW 3D COMPONENT':'NO 3D MODEL LOADED',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#D9E4EA',color:target?'#FFFFFF':'#64748B',disabled:!target,size:9.5,id:'site-procedure-view3d',r:6});
+  B(cx+172,cy,112,32,complete?'✓ DONE':'MARK DONE',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#B77720',size:10,id:'site-procedure-complete',r:6});
+  B(cx+290,cy,fw-(cx-fx)-290,32,target?'VIEW 3D COMPONENT':'NO 3D MODEL LOADED',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#D9E4EA',color:target?'#FFFFFF':'#64748B',disabled:!target,size:9.5,id:'site-procedure-view3d',r:6});
   const barX=cx,barY=fy+68,barW=fw-(cx-fx)-20;
   box(barX,barY,barW,5,'#D9E4EA',3);box(barX,barY,barW*Math.max(0,Math.min(1,PROCEDURE_PROGRESS)),5,proc.accent,3);
-  Tx((PROCEDURE_PLAYING?'AUTO PLAY':'MANUAL / PAUSED')+'  ·  '+doneCount+' / '+proc.steps.length+' STEPS MARKED COMPLETE',barX,barY+23,9,'#607789',600);
+  Tx('MANUAL STEP-BY-STEP  ·  '+doneCount+' / '+proc.steps.length+' STEPS MARKED COMPLETE',barX,barY+23,9,'#607789',600);
   Tx('Select a rack or individual board in the site diagram to open its matching 3D equipment when available.',barX,barY+42,8.5,'#607789',500);
 }
 
@@ -2643,7 +2644,7 @@ function loop() {
   for (const o of Object.values(FIBER3D)) { o.t = (o.t + dt * 0.35) % 1; o.pulse.position.copy(o.curve.getPointAt(o.t)); }
   const liveUI = UI.focus || UI.app === 'cli' || UI.app === 'topo' || UI.app === 'racks' || (M.meta && M.meta.mode === 'challenge' && M.meta.finished == null) || (UI.note && performance.now() - UI.note.t < 6700);
   if (liveUI && t - lastBlink > 0.25) { lastBlink = t; draw(); } // caret blink, alarm pulse, timer, notices
-  if (UI.app === 'procedures' && t - lastProcedureFrame > 0.06) { lastProcedureFrame = t; draw(); } // Animated procedure flow
+  // Procedure steps advance only from the student's Previous / Next controls.
   if (UI.toast && performance.now() - UI.toastT > 4500 && performance.now() - UI.toastT < 4600) draw();
   if (!is2D || renderer.xr.isPresenting) renderer.render(scene, camera);
 }
