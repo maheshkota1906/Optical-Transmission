@@ -2802,9 +2802,9 @@
       // Register the rectifier's internal components as separate selectable products.
       // All four SM_MCB instances share one circuit-breaker description.
       const rectifierChildSpecs = [
-        { match: /^smmcb\\d*$/, id: 'rectifier-mcb', name: 'Circuit Breaker', category: 'Power Equipment', description: 'Protects an individual DC distribution circuit and allows it to be safely isolated for maintenance.' },
+        { match: /^smmcb\d*$/, id: 'rectifier-mcb', name: 'Circuit Breaker', category: 'Power Equipment', description: 'Protects an individual DC distribution circuit and allows it to be safely isolated for maintenance.' },
         { match: /^smrectifiermodules?$/, id: 'rectifier-module', name: 'Rectifier Module', category: 'Power Equipment', description: 'Hot-swappable AC to DC converter module.' },
-        { match: /^smbattery\\d*$/, id: 'rectifier-battery', name: 'Huawei Lithium Battery', category: 'Power Equipment', description: 'Backup battery providing uninterrupted DC power during an AC outage.' }
+        { match: /^smbattery\d*$/, id: 'rectifier-battery', name: 'Huawei Lithium Battery', category: 'Power Equipment', description: 'Backup battery providing uninterrupted DC power during an AC outage.' }
       ];
       const rectifierRoots = [];
       model.traverse((node) => {
