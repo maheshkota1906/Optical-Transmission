@@ -1026,30 +1026,6 @@ function appProcedures(){
   Tx((PROCEDURE_PLAYING?'AUTO PLAY':'MANUAL / PAUSED')+'  ·  '+doneCount+' / '+proc.steps.length+' STEPS MARKED COMPLETE',barX,barY+23,9,'#607789',600);
   Tx('Select a rack or individual board in the site diagram to open its matching 3D equipment when available.',barX,barY+42,8.5,'#607789',500);
 }
-function appProcedures(){
-  appHeader('Working Procedures','2D step-by-step optical transmission walkthroughs','#0F8B82');
-  if(!PROCEDURE_PLAY_INITIALIZED){PROCEDURE_PLAY_INITIALIZED=true;startProcedurePlayback(0,false);}
-  updateProcedurePlayback();
-  const lx=MX+18,ly=MY+72,lw=300,lh=MH-92,dx=MX+334,dy=MY+72,dw=MW-352;
-  box(lx,ly,lw,lh,'#FFFFFF',12);rr(lx,ly,lw,lh,12);stroke(TH.line,1);Tx('PROCEDURE LIBRARY',lx+18,ly+28,12,'#64748B',700);
-  PROJECT_PROCEDURES.forEach((proc,i)=>{const y=ly+42+i*86,sel=i===PROCEDURE_INDEX;if(y+78>ly+lh-48)return;box(lx+8,y,lw-16,74,sel?'#E5F2FA':'#F7FAFC',9);if(sel){g.fillStyle=proc.accent;rr(lx+8,y,5,74,3);g.fill();}
-    Tx(String(i+1).padStart(2,'0'),lx+22,y+25,12,proc.accent,700);wrap(proc.title,lw-62,14,700).slice(0,2).forEach((line,j)=>Tx(line,lx+48,y+25+j*17,14,TH.ink,700));Tx(proc.group,lx+48,y+60,11,'#64748B',500);
-    hit(lx+8,y,lw-16,74,()=>changeProcedure(i),'procedure-select-'+proc.id);});
-  const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX],step=proc.steps[PROCEDURE_STEP],doneCount=proc.steps.filter((_,i)=>PROCEDURE_COMPLETED.has(proc.id+':'+i)).length;
-  box(dx,dy,dw,78,'#FFFFFF',12);rr(dx,dy,dw,78,12);stroke(TH.line,1);Tx(proc.group.toUpperCase()+'  ·  PROCEDURE '+String(PROCEDURE_INDEX+1).padStart(2,'0'),dx+18,dy+25,11,proc.accent,700);Tx(fit(proc.title,dw-38,21,700),dx+18,dy+55,21,TH.ink,700);Tx(fit(proc.purpose,dw-38,13,500),dx+18,dy+72,13,'#52677A',500);
-  const fy=dy+90,fh=214;box(dx,fy,dw,fh,'#FFFFFF',12);rr(dx,fy,dw,fh,12);stroke(TH.line,1);Tx('2D WORKFLOW  ·  START TO FINISH',dx+18,fy+25,11,'#64748B',700);B(dx+dw-154,fy+8,136,28,PROCEDURE_PLAYING?'Ⅱ  Pause':PROCEDURE_PROGRESS>=1?'↻  Replay':'▶  Play Sequence',toggleProcedurePlayback,{bg:PROCEDURE_PLAYING?'#9A6814':'#0F766E',size:11,id:'procedure-play-sequence',r:7});drawProcedureFlow(proc,dx+10,fy+4,dw-20,PROCEDURE_PROGRESS);
-  const sy=fy+228,sh=MH-(sy-MY)-84;box(dx,sy,dw,sh,'#FFFFFF',12);rr(dx,sy,dw,sh,12);stroke(TH.line,1);
-  Tx('PROCEDURE STEP  '+String(PROCEDURE_STEP+1).padStart(2,'0')+' / '+proc.steps.length+(PROCEDURE_PLAYING?'  ·  AUTO PLAY':PROCEDURE_PROGRESS>=1?'  ·  FINISHED':'  ·  PAUSED'),dx+20,sy+26,11,proc.accent,700);Tx(fit(step[0],dw-40,19,700),dx+20,sy+58,19,TH.ink,700);
-  wrap(step[1],dw-42,14,500).slice(0,3).forEach((line,j)=>Tx(line,dx+20,sy+88+j*20,14,'#334155',500));
-  const safetyY=sy+158;box(dx+16,safetyY,dw-32,56,'#FFF7E6',8);rr(dx+16,safetyY,dw-32,56,8);stroke('#E8D19A',1);Tx('SAFETY / SCOPE',dx+28,safetyY+19,10,'#9A6814',700);wrap(proc.safety,dw-62,11,500).slice(0,2).forEach((line,j)=>Tx(line,dx+28,safetyY+36+j*13,11,'#77551C',500));
-  const btnY=sy+sh-112,barX=dx+18,barY=sy+sh-58,barW=dw-36,complete=PROCEDURE_COMPLETED.has(proc.id+':'+PROCEDURE_STEP);
-  box(barX,barY,barW,6,'#E2E8F0',3);box(barX,barY,barW*doneCount/proc.steps.length,6,proc.accent,3);Tx(doneCount+' / '+proc.steps.length+' steps marked complete',barX,barY+27,11,'#64748B',600);
-  B(dx+18,btnY,116,38,'← Previous',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#334155',size:12,id:'procedure-prev',disabled:PROCEDURE_STEP===0});
-  B(dx+144,btnY,140,38,complete?'Step Completed':'Mark Complete',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#0F766E',size:12,id:'procedure-done'});
-  B(dx+294,btnY,116,38,'Next Step →',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#123E82',size:12,id:'procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1});
-  const target=findProcedureProduct(step[2]||[]);B(dx+420,btnY,dw-438,38,target?'View Related Equipment in 3D':'Equipment not in this room',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#DDE5EC',color:target?'#FFFFFF':'#64748B',disabled:!target,size:12,id:'procedure-focus'});
-  Tx('Training simulation only · no power switching, live fibre changes or network configuration are sent.',dx+18,sy+sh-12,10,'#64748B',500);
-}
 
 function sendProjectCommand(type, payload = {}) {
   if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'optical-transmission-lab', type, ...payload }, location.origin);
