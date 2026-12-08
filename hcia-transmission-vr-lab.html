@@ -947,7 +947,7 @@ function drawSiteProcedureDiagram(proc){
     alarms:['management','powerA','powerB','optical']
   };
   const activeRoutes=routeSet[proc.id]||['management','optical'];
-  const phase=PROCEDURE_PLAYING?((performance.now()-PROCEDURE_PLAY_START)%2400)/2400:PROCEDURE_PROGRESS;
+  const phase=(performance.now()%2400)/2400; // Animate signal flow continuously without advancing the student's selected step.
   const powerLaneA=y+426,powerLaneB=y+447,managementLane=y+468,opticalLane=y+489,remoteLane=y+510;
   const active=(name)=>activeRoutes.includes(name);
   drawSiteWire([[rectX+rectW/2,bottom],[rectX+rectW/2,powerLaneA],[wdmX+28,powerLaneA],[wdmX+28,wdmY+wdmH]],'#F3A93B','DC FEED A',active('powerA'),phase,rectX+34,powerLaneA-5);
@@ -2644,7 +2644,7 @@ function loop() {
   for (const o of Object.values(FIBER3D)) { o.t = (o.t + dt * 0.35) % 1; o.pulse.position.copy(o.curve.getPointAt(o.t)); }
   const liveUI = UI.focus || UI.app === 'cli' || UI.app === 'topo' || UI.app === 'racks' || (M.meta && M.meta.mode === 'challenge' && M.meta.finished == null) || (UI.note && performance.now() - UI.note.t < 6700);
   if (liveUI && t - lastBlink > 0.25) { lastBlink = t; draw(); } // caret blink, alarm pulse, timer, notices
-  // Procedure steps advance only from the student's Previous / Next controls.
+  if (UI.app === 'procedures' && t - lastProcedureFrame > 0.06) { lastProcedureFrame = t; draw(); } // Keep site signal-flow animation live; step changes remain manual.
   if (UI.toast && performance.now() - UI.toastT > 4500 && performance.now() - UI.toastT < 4600) draw();
   if (!is2D || renderer.xr.isPresenting) renderer.render(scene, camera);
 }
