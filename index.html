@@ -3654,9 +3654,15 @@
       this.selectedProduct = product;
       // These named WDM subrack entries represent documentation/board plans,
       // not inspectable 3D board models. Hide only their inspector viewport.
+      const rectifierPreviewIdentity = [
+        product.id, product.name, productRoot.name
+      ].map((value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '')).join(' ');
+      const isRectifierInspectionComponent =
+        /rectifiermodule|rectifiermcb|rectifierbattery|smrectifermodules?|smmcb\d*|smbattery\d*|circuitbreaker|huawei lithium battery/.test(rectifierPreviewIdentity);
       product._hide3DPreview =
         /^wdm-(?:ast2|aux|dap|dapxf|opm8|piu|scc|sm-optix|spare|spare-board|tmd20|wsmd9)(?:-|$)/i.test(String(product.id || '')) ||
-        /^rectifier-(?:module|mcb|battery)(?:-|$)/i.test(String(product.id || ''));
+        /^rectifier-(?:module|mcb|battery)(?:-|$)/i.test(String(product.id || '')) ||
+        isRectifierInspectionComponent;
       this.selectedInitialSnapshot = isRectifierContainer ? null : this.captureTransformSnapshot(productRoot);
 
       // Capture exact walk state before entering inspection
@@ -5457,8 +5463,26 @@
     }
 
     showPreview() {
-      const root = this.selectedProduct && this.selectedProduct.modelRoot;
+      const selectedProduct = this.selectedProduct;
+      const root = selectedProduct && selectedProduct.modelRoot;
       if (!root) return;
+
+      // Enforce preview suppression here as well as in setSlides(). Some
+      // selection paths can call showPreview() directly after inspector setup.
+      const previewIdentity = [
+        selectedProduct.id, selectedProduct.name, root.name
+      ].map((value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '')).join(' ');
+      const isRectifierInspectionComponent =
+        !!selectedProduct._hide3DPreview ||
+        /rectifiermodule|rectifiermcb|rectifierbattery|smrectifermodules?|smmcb\d*|smbattery\d*|circuitbreaker|huawei lithium battery/.test(previewIdentity);
+      if (isRectifierInspectionComponent) {
+        if (this.preview) this.preview.active = false;
+        if (this.ui && this.ui.slideshow) {
+          this.ui.slideshow.classList.remove('preview-on');
+          this.ui.slideshow.classList.add('hidden');
+        }
+        return;
+      }
 
       // Dense DCN and WDM cabinet hierarchies can stall the walkthrough if
       // cloned into the separate preview renderer and bounded mesh-by-mesh.
