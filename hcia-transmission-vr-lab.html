@@ -861,6 +861,7 @@ function drawSiteCabinet(cfg){
   // Front rails, mounting slots and side vents make the rack read as a physical cabinet.
   g.fillStyle='#637D90';g.fillRect(x+7,y+34,4,h-43);g.fillRect(x+w-11,y+34,4,h-43);
   for(let n=0;n<6;n++){g.fillStyle='#263F52';g.fillRect(x+13,y+38+n*7,3,3);g.fillRect(x+w-16,y+38+n*7,3,3);}
+
   const mods=cfg.modules||[],gap=3,pad=13,rowH=Math.max(17,(h-43-gap*(mods.length-1))/mods.length);
   mods.forEach((m,j)=>{
     const mx=x+pad,my=y+35+j*(rowH+gap),mw=w-pad*2,mh=rowH;
