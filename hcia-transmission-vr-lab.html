@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HCIA-Transmission VR Lab · MY-COMMUNICATION</title>
+<title>Optical Transmission Project · Interactive Workspace</title>
 <style>
   #returnAcademy{position:fixed;left:12px;bottom:12px;z-index:8;padding:10px 14px;border:1px solid rgba(148,163,184,.35);border-radius:9px;background:rgba(5,10,16,.86);color:#e6edf3;text-decoration:none;font-size:13px;font-weight:600;backdrop-filter:blur(8px)}#returnAcademy:hover{background:#123E82}
   html,body{margin:0;height:100%;overflow:hidden;background:#06183A;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -56,7 +56,7 @@
 })();
 </script>
 <a id="returnAcademy" href="index.html" aria-label="Return to Optical Transmission website">← Return to Optical Transmission</a>
-<div id="load">MY-COMMUNICATION · Loading the HCIA-Transmission lab…</div>
+<div id="load">OPTICAL TRANSMISSION · Loading project workspace…</div>
 <div id="hud"><b>3D room:</b> click to interact · drag to look · wheel to move · type with your keyboard · <b>F1</b> console · <b>F2/F3/F4</b> racks A/B/C · <b>F8</b> lower/raise console · <b>F9</b> 2D desk<br><b>VR:</b> press <b>ENTER VR</b>, point a controller and pull the trigger. Use the on-screen keyboard to type.</div>
 <div id="ws2d"></div>
 <input type="file" id="importFile" accept=".json,application/json">
@@ -960,7 +960,7 @@ function topBar() {
   brandStripe(g, 0, 68, PW, 4);
   g.fillStyle = '#ffffff'; rr(14, 10, 50, 52, 12); g.fill();
   if (LOGO.ready) drawLogo(g, 'em', 17, 12, 44, 48); else Tx('λ', 39, 46, 28, '#0A2A5E', 700, 'center');
-  Tx('HCIA-Transmission', 74, 35, 20, '#ffffff', 700); Tx('MY-COMMUNICATION LAB', 74, 56, 12, '#EAC97F', 700);
+  Tx(document.body.classList.contains('hcia-embedded') ? 'Optical Transmission' : 'HCIA-Transmission', 74, 35, 20, '#ffffff', 700); Tx(document.body.classList.contains('hcia-embedded') ? 'PROJECT INTERACTIVE WORKSPACE' : 'MY-COMMUNICATION LAB', 74, 56, 12, '#EAC97F', 700);
   const apps = document.body.classList.contains('hcia-embedded') ? [['project', 'Project'], ['components', 'Components'], ['guide', 'How to Interact']] : [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
   const embeddedNav = document.body.classList.contains('hcia-embedded'), ax = embeddedNav ? 520 : 300, aw = embeddedNav ? 150 : 108, step = embeddedNav ? 160 : 112;
   box(ax - 5, 12, apps.length * step + 6, 48, 'rgba(255,255,255,0.05)', 14); rr(ax - 5, 12, apps.length * step + 6, 48, 14); stroke('rgba(255,255,255,0.08)', 1);
