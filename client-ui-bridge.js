@@ -77,7 +77,8 @@
       const originalSetAppState = app.setAppState.bind(app);
       app.setAppState = function (nextState) {
         const result = originalSetAppState.apply(app, arguments);
-        if (nextState !== 'explore') setOpen(false);
+        if (nextState === 'explore') setOpen(true);
+        else setOpen(false);
         return result;
       };
 
@@ -89,7 +90,7 @@
         };
       }
 
-      if (app.currentState === 'explore') toggle.hidden = false;
+      if (app.currentState === 'explore') setOpen(true);
 
       window.__hciaFloatingUI = {
         get visible() { return isOpen; },
