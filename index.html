@@ -2845,8 +2845,61 @@
           for (let parent = node; parent && parent !== rectifierRoot; parent = parent.parent) meshBearingNodes.add(parent);
         });
         rectifierRoot.traverse((node) => {
-          if (node === rectifierRoot || !meshBearingNodes.has(node) || registeredRoots.has(node)) return;
+          if (node === rectifierRoot || !meshBearingNodes.has(node)) return;
           const nodeKey = compactNodeName(node.name);
+
+          // This supplied asset is one textured plane (SM_rectiferModules), not
+          // eight separate meshes. Add eight transparent raycast targets over
+          // the two rows of four module faces shown in its UV-mapped texture.
+          if (nodeKey === 'smrectifermodules' && node.isMesh && node.geometry) {
+            const geometry = node.geometry;
+            if (!geometry.boundingBox) geometry.computeBoundingBox();
+            const bounds = geometry.boundingBox;
+            const width = bounds.max.x - bounds.min.x;
+            const height = bounds.max.y - bounds.min.y;
+            const hitMaterial = new THREE.MeshBasicMaterial({
+              color: 0xffffff, transparent: true, opacity: 0,
+              colorWrite: false, depthWrite: false, side: THREE.DoubleSide
+            });
+            const columnCenters = [0.125, 0.375, 0.625, 0.875];
+            // UV V increases from the upper module row toward the lower row
+            // for this exported plane. Keep hit areas inside the two fan faces.
+            const rowCenters = [0.18, 0.53];
+            let moduleIndex = 0;
+            rowCenters.forEach((rowFraction) => {
+              columnCenters.forEach((columnFraction) => {
+                moduleIndex += 1;
+                const hitWidth = width * 0.20;
+                const hitHeight = height * 0.27;
+                const hit = new THREE.Mesh(
+                  new THREE.PlaneGeometry(hitWidth, hitHeight),
+                  hitMaterial
+                );
+                hit.name = 'RectifierModuleHitArea_' + String(moduleIndex).padStart(2, '0');
+                hit.position.set(
+                  bounds.max.x - columnFraction * width,
+                  bounds.min.y + rowFraction * height,
+                  bounds.max.z + Math.max(0.0015, width * 0.003)
+                );
+                node.add(hit);
+                this.registerProduct(level, hit, {
+                  id: 'rectifier-module-' + String(moduleIndex).padStart(2, '0'),
+                  name: 'Rectifier Module ' + String(moduleIndex).padStart(2, '0'),
+                  category: 'Power Equipment',
+                  description: 'Hot-swappable AC-to-DC rectifier module. It converts the incoming AC supply into regulated -48 V DC power for the telecom equipment, shares the DC load with parallel modules, and supports redundancy so the power system can continue operating if an individual module is removed or fails.',
+                  manufacturer: 'Huawei'
+                });
+                registeredRoots.add(hit);
+                registered += 1;
+              });
+            });
+            // Do not register the entire artwork plane as one module.
+            registeredRoots.add(node);
+            console.info('[Walkthrough] Added 8 selectable rectifier-module hit areas to the textured plane.');
+            return;
+          }
+
+          if (registeredRoots.has(node)) return;
           const spec = rectifierChildSpecs.find((item) => item.match.test(nodeKey));
           if (!spec) return;
           // Keep the highest matching module root as one selectable component.
