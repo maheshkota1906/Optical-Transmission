@@ -104,7 +104,7 @@ function brandArcs(c, cx, cy, r, lw, alpha = 1) { c.save(); c.globalAlpha = alph
 function brandStripe(c, x, y, w, h) { const seg = [['#00BCFF', 0.5], ['#CE4F5A', 0.25], ['#EAC97F', 0.25]]; let xx = x; for (const [col, f] of seg) { c.fillStyle = col; c.fillRect(xx, y, w * f, h); xx += w * f; } }
 
 /* ---------- Client Server Room GLB environment ---------- */
-const SERVER_ROOM_GLB = new URL('Assets/Rooms/ServerRoom_Optimized_under25MB.glb', location.href);
+const SERVER_ROOM_GLB = new URL('Assets/Rooms/ServerRoom_Optimized_Under25MB.glb', location.href);
 const roomLoader = new GLTFLoader();
 let serverRoomRoot = null;
 let serverRoomBounds = new THREE.Box3();
@@ -153,7 +153,7 @@ try {
   console.error('[HCIA] Could not load the required ServerRoom GLB:', roomError);
   const loadEl = document.getElementById('load');
   if (loadEl) {
-    loadEl.textContent = 'Server Room model could not be loaded. Check Assets/Rooms/ServerRoom_Optimized_under25MB.glb and refresh.';
+    loadEl.textContent = 'Server Room model could not be loaded. Check Assets/Rooms/ServerRoom_Optimized_Under25MB.glb and refresh.';
     loadEl.style.zIndex = '20';
   }
   throw roomError;
