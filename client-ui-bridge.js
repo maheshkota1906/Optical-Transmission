@@ -50,11 +50,20 @@
       panel.append(bar, iframe);
       document.body.appendChild(panel);
 
+      // A small in-scene control gives learners a visible alternative to the U key.
+      const openButton = document.createElement('button');
+      openButton.type = 'button';
+      openButton.textContent = '▦  PROJECT UI';
+      openButton.setAttribute('aria-label', 'Open Components and Procedures');
+      openButton.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:110;border:1px solid rgba(90,205,245,.8);border-radius:9px;background:linear-gradient(135deg,#0b4164,#087eaf);color:#fff;padding:11px 16px;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em;box-shadow:0 5px 18px rgba(0,0,0,.38);cursor:pointer;display:none';
+      document.body.appendChild(openButton);
+
       let isOpen = false;
       function setOpen(open) {
         isOpen = !!open;
         panel.style.display = isOpen ? 'flex' : 'none';
         panel.setAttribute('aria-hidden', String(!isOpen));
+        openButton.style.display = isOpen ? 'none' : ((app.currentState === 'explore' || app.currentState === 'inspect') ? 'block' : 'none');
 
         // Cursor policy:
         // - UI open: release pointer lock so the user can click UI controls.
@@ -73,6 +82,7 @@
       }
 
       close.addEventListener('click', () => setOpen(false));
+      openButton.addEventListener('click', () => setOpen(true));
 
       // Press U during the walkthrough to bring the project workspace directly
       // in front of the player's view. No corner "Show Project UI" button.
@@ -80,7 +90,7 @@
         if (event.code !== 'KeyU' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         const target = event.target;
         if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-        if (app.currentState !== 'explore') return;
+        if (app.currentState !== 'explore' && app.currentState !== 'inspect') return;
         event.preventDefault();
         setOpen(!isOpen);
       };
@@ -89,8 +99,10 @@
       const originalSetAppState = app.setAppState.bind(app);
       app.setAppState = function (nextState) {
         const result = originalSetAppState.apply(app, arguments);
-        if (nextState === 'explore' || nextState === 'inspect') setOpen(true);
-        else setOpen(false);
+        // Entering or leaving 3D inspection must not open the project UI.
+        // Keep its current visibility; close only when returning to non-walkthrough screens.
+        if (nextState !== 'explore' && nextState !== 'inspect') setOpen(false);
+        else openButton.style.display = isOpen ? 'none' : 'block';
         return result;
       };
 
@@ -102,7 +114,7 @@
         };
       }
 
-      if (app.currentState === 'explore') setOpen(true);
+      // Start with the 3D scene unobstructed. Learners open the panel with U or the scene button.
 
       window.__hciaFloatingUI = {
         get visible() { return isOpen; },
@@ -110,6 +122,7 @@
         show: () => setOpen(true),
         hide: () => setOpen(false),
         toggle: () => setOpen(!isOpen),
+        openButton,
         iframe
       };
 
@@ -162,7 +175,7 @@
           console.warn('[HCIA UI] Could not apply embedded-page cleanup:', error);
         }
       });
-      console.info('[HCIA UI] Camera-facing project panel initialized. Press U to open or close.');
+      console.info('[HCIA UI] Project panel starts hidden. Press U or click PROJECT UI to open it.');
     };
 
     waitForApp();
