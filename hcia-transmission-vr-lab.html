@@ -772,7 +772,7 @@ let PROJECT_SELECTION = null;
 let PROJECT_CATEGORY = 'All';
 let PROJECT_PAGE = 0;
 let PROJECT_LANGUAGE = 'en';
-let PROCEDURE_INDEX = 0, PROCEDURE_STEP = 0, lastProcedureFrame = 0;
+let PROCEDURE_INDEX = 0, PROCEDURE_STEP = 0;
 const PROCEDURE_COMPLETED = new Set();
 const PROJECT_PROCEDURES = [
  {id:'readiness',title:'Site Readiness & Safety',group:'Commissioning',accent:'#B8862F',purpose:'Establish a safe, documented starting condition before work begins.',safety:'Training guidance only. Follow approved site method statements, permits, PPE and equipment manuals. Do not operate live power or optical circuits from this UI.',flow:[['Site & racks','Physical installation',['dcn-rack','wdm-rack','odf']],['Power source','Approved A/B supplies',['rectifier','battery']],['Equipment','Inventory & condition',['osn9800','dcn-rack']],['Baseline','Record alarms',['scc','server']]],steps:[['Review the approved work plan','Confirm the work scope, site identity, approved drawings, change window and responsible personnel before starting.',['dcn-rack','wdm-rack']],['Identify the three equipment areas','Locate the DCN rack, WDM transmission rack and ODF cabinet. Match physical labels to the project equipment inventory.',['dcn-rack','wdm-rack','odf']],['Check physical condition','Visually review rack stability, cable management, bonding labels, access clearance, ventilation and equipment identification. Record any visible damage.',['dcn-rack','wdm-rack','odf']],['Establish a baseline','Record the existing equipment state and active alarms before approved work. Do not clear alarms without the responsible operator.',['scc','server']]]},
