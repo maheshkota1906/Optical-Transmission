@@ -89,7 +89,7 @@
       const originalSetAppState = app.setAppState.bind(app);
       app.setAppState = function (nextState) {
         const result = originalSetAppState.apply(app, arguments);
-        if (nextState === 'explore') setOpen(true);
+        if (nextState === 'explore' || nextState === 'inspect') setOpen(true);
         else setOpen(false);
         return result;
       };
