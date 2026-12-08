@@ -2906,6 +2906,60 @@
         });
       });
 
+      // Register overhead cable-management pathways as independent inspection targets.
+      // Match the named GLB roots (including numbered instances) and avoid registering
+      // nested descendants a second time. Their bilingual descriptions are resolved
+      // by the fiberrunner / lanrunner aliases in selectObject().
+      const runnerSpecs = [
+        {
+          kind: 'fiber',
+          matches: (key) => key.includes('fiberrunner') || key.includes('fibertrunking') || key.includes('opticalfiberrunner'),
+          id: 'fiber-runner',
+          name: 'Fiber Runner',
+          description: 'Enclosed overhead trunking for optical patch cords. Select this component to inspect its fiber-routing purpose and cable-protection requirements.'
+        },
+        {
+          kind: 'lan',
+          matches: (key) => key.includes('lanrunner') || key.includes('cabletraylanrunner') || key.includes('lanrunnermetalliccabletray'),
+          id: 'lan-runner',
+          name: 'LAN Runner',
+          description: 'Open overhead metallic cable tray for copper Ethernet management cables. Select this component to inspect its routing purpose and separation from optical fibers.'
+        }
+      ];
+      const runnerCandidates = [];
+      model.traverse((node) => {
+        if (!node || node.isCamera || node.isLight || !this.hasMesh(node)) return;
+        const key = compactNodeName(node.name);
+        const spec = runnerSpecs.find((item) => item.matches(key));
+        if (!spec) return;
+        // Keep the highest matching named root so its full visible runner is selectable.
+        let matchingAncestor = false;
+        for (let parent = node.parent; parent && parent !== model; parent = parent.parent) {
+          if (spec.matches(compactNodeName(parent.name))) {
+            matchingAncestor = true;
+            break;
+          }
+        }
+        if (!matchingAncestor) runnerCandidates.push({ node, spec });
+      });
+      const runnerCounts = { fiber: 0, lan: 0 };
+      runnerCandidates.forEach(({ node, spec }) => {
+        if (registeredRoots.has(node)) return;
+        const index = ++runnerCounts[spec.kind];
+        this.registerProduct(level, node, {
+          id: spec.id + (index > 1 ? '-' + index : ''),
+          name: spec.name + (index > 1 ? ' ' + index : ''),
+          category: 'Cable Management',
+          description: spec.description,
+          manufacturer: 'Optical Transmission Project',
+          narration: spec.description
+        });
+        registeredRoots.add(node);
+        registered++;
+      });
+      if (!runnerCounts.fiber) console.warn('[Walkthrough] Fiber Runner node was not found by its GLB name aliases.');
+      if (!runnerCounts.lan) console.warn('[Walkthrough] LAN Runner node was not found by its GLB name aliases.');
+
       // Build the pick list for every registered product, including parent racks.
       // While collecting a parent's meshes, stop at nested selectable child roots so
       // child equipment remains independently selectable and is not swallowed by its parent.
