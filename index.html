@@ -3537,7 +3537,6 @@
       // Resolve a selected OSN 9800 M12 subrack by its own identity before
       // traversing its children; otherwise the first board (e.g. M520SM)
       // can incorrectly supply the subrack's description.
-      const selectedProductId = String(product.id || '').toLowerCase();
       const rectifierDescriptionKey = selectedProductId.startsWith('rectifier-module') ? 'smrectifiermodule' :
         selectedProductId.startsWith('rectifier-mcb') ? 'smbreakers' :
         selectedProductId.startsWith('rectifier-battery') ? 'smbatteries' : '';
