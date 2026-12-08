@@ -3182,10 +3182,14 @@
       const selectedFromProjectUI = options && options.source === 'project-ui';
       if (!productRoot) return;
       if (this.selectedProduct && this.selectedProduct.modelRoot === productRoot) {
-        if (!selectedFromProjectUI && this.selectedProduct._projectUISelection) {
-          this.selectedProduct._projectUISelection = false;
-          this.updateInspectorUI(this.selectedProduct);
-          const current = this.selectedProduct;
+        const current = this.selectedProduct;
+        if (selectedFromProjectUI && !current._projectUISelection) {
+          current._projectUISelection = true;
+          if (this.audioManager) this.audioManager.stop();
+          this.updateInspectorUI(current);
+        } else if (!selectedFromProjectUI && current._projectUISelection) {
+          current._projectUISelection = false;
+          this.updateInspectorUI(current);
           if (current.narration || current.audio) this.audioManager.speak(current.narration, { lang: current.lang, audio: current.audio, force: !!current._forceNarrationOnSelect });
         }
         return;
