@@ -772,6 +772,71 @@ let PROJECT_SELECTION = null;
 let PROJECT_CATEGORY = 'All';
 let PROJECT_PAGE = 0;
 let PROJECT_LANGUAGE = 'en';
+let PROCEDURE_INDEX = 0, PROCEDURE_STEP = 0, lastProcedureFrame = 0;
+const PROCEDURE_COMPLETED = new Set();
+const PROJECT_PROCEDURES = [
+ {id:'readiness',title:'Site Readiness & Safety',group:'Commissioning',accent:'#B8862F',purpose:'Establish a safe, documented starting condition before work begins.',safety:'Training guidance only. Follow approved site method statements, permits, PPE and equipment manuals. Do not operate live power or optical circuits from this UI.',flow:[['Site & racks','Physical installation',['dcn-rack','wdm-rack','odf']],['Power source','Approved A/B supplies',['rectifier','battery']],['Equipment','Inventory & condition',['osn9800','dcn-rack']],['Baseline','Record alarms',['scc','server']]],steps:[['Review the approved work plan','Confirm the work scope, site identity, approved drawings, change window and responsible personnel before starting.',['dcn-rack','wdm-rack']],['Identify the three equipment areas','Locate the DCN rack, WDM transmission rack and ODF cabinet. Match physical labels to the project equipment inventory.',['dcn-rack','wdm-rack','odf']],['Check physical condition','Visually review rack stability, cable management, bonding labels, access clearance, ventilation and equipment identification. Record any visible damage.',['dcn-rack','wdm-rack','odf']],['Establish a baseline','Record the existing equipment state and active alarms before approved work. Do not clear alarms without the responsible operator.',['scc','server']]]},
+ {id:'power',title:'DC Power & Cooling',group:'WDM Rack',accent:'#C58A26',purpose:'Understand how redundant -48 V DC feeds reach the OSN subrack and how cooling protects the boards.',safety:'Actual DC isolation, breaker operation, battery handling and electrical measurements must be performed only by qualified personnel under the approved electrical safety procedure.',flow:[['Rectifier / Battery','DC sources A and B',['rectifier','battery']],['DPDU','Protected distribution',['wdm-dpdu','dpdu']],['PIU A / B','Subrack power input',['wdm-piu','piu']],['OSN Subrack','Boards receive power',['wdm-osn9800','osn9800','subrack']]],steps:[['Identify the DC sources','Locate the rectifier and battery systems supplying the transmission cabinet. Confirm approved A/B source labels and the documented supply arrangement.',['rectifier','battery']],['Understand DPDU distribution','Trace source A and source B to their respective protected DPDU branches. The DPDU distributes redundant feeds to the subrack power interfaces.',['wdm-dpdu','dpdu']],['Verify PIU status','Identify PIU-A and PIU-B. Review equipment indicators and management alarms; do not operate breakers in this training exercise.',['wdm-piu','piu','osn9800']],['Review cooling airflow','Locate the fan tray and understand airflow through the subrack. Check reported fan status and temperature alarms in the management view.',['wdm-fan','fantray','osn9800']],['Confirm equipment health','Review OSN subrack power, fan and board status. Record warnings or faults for approved maintenance follow-up.',['osn9800','scc']]]},
+ {id:'odf',title:'ODF Fibre Patching',group:'Optical Fibre',accent:'#0F8B82',purpose:'Follow the physical optical path between external fibre routes, the ODF patch panel and OSN line interfaces.',safety:'Never look into a fibre connector or optical port. Treat fibre as potentially live. Follow approved inspection, cleaning, patching and testing procedures.',flow:[['External route','Route A / Route B',[]],['ODF Cabinet','Shelf and assigned port',['odf']],['OSN Line Port','Configured optical board',['tmd20','wsmd9','dap','dapxf','osn9800']],['Remote site','Far-end ODF / OSN',[]]],steps:[['Identify the incoming route','Use the approved fibre schedule to identify the route, cable ID, fibre number and destination. Do not infer a port assignment from appearance.',['odf']],['Locate the ODF shelf and port','Find the matching ODF cabinet, shelf and port label. Confirm source and destination in the approved patching schedule.',['odf']],['Inspect connector condition','Use an approved fibre inspection scope to check the connector end-face. Clean only when required using the approved method.',['odf']],['Follow the planned patch path','Demonstrate the patch-cord path from the assigned ODF port to the designated OSN optical interface. Preserve bend radius and cable identification.',['odf','tmd20','wsmd9','dap']],['Verify the optical link','Review approved continuity and attenuation results and compare received optical level with the engineered link budget.',['opm8','odf','osn9800']]]},
+ {id:'osn',title:'OSN Subrack Initialization',group:'WDM Rack',accent:'#087EAF',purpose:'Review the control, service and optical boards of the Huawei OptiX OSN 9800 M12.',safety:'Use the site-specific Huawei commissioning guide and approved configuration. This walkthrough does not issue commands to the network element.',flow:[['Power & Cooling','DPDU / PIU / Fan Tray',['wdm-dpdu','wdm-piu','fantray']],['SCC','Control & management',['scc']],['Service Boards','Installed client interfaces',['osn9800']],['Optical Boards','Mux / amplifier / WSS',['tmd20','dap','dapxf','wsmd9','opm8']]],steps:[['Confirm subrack readiness','Review power, PIU and fan-tray status before examining board inventory. Resolve active power or cooling alarms through approved maintenance.',['osn9800','wdm-dpdu','wdm-piu','fantray']],['Review SCC status','Identify the System Control and Communication board. Review operational state, management connectivity and active alarms.',['scc','osn9800']],['Check board inventory','Compare installed service and optical boards against the approved design and slot plan. Record missing or unexpected boards.',['osn9800','tmd20','dap','wsmd9']],['Review optical-layer roles','Identify multiplexer, amplifier, wavelength-selective switch and optical-monitoring functions. The exact board combination depends on the engineered topology.',['tmd20','dap','dapxf','wsmd9','opm8']],['Review alarms and configuration','Confirm expected software, configuration and board states through the approved local or network management tool.',['scc','opm8']]]},
+ {id:'dcn',title:'DCN Management Connectivity',group:'DCN Rack',accent:'#2456A6',purpose:'Explain how the server, Ethernet switch and router provide management connectivity to the OSN network element.',safety:'Use only assigned management VLANs, IP addresses, credentials and change approvals. This UI does not configure or probe live Cisco or Huawei equipment.',flow:[['Management Server','NMS / operator access',['server']],['Cisco Switch','Management VLAN',['switch']],['Cisco Router','Gateway / routed path',['router']],['OSN Management','SCC NM_ETH / AUX',['scc','aux']]],steps:[['Identify the management server','Confirm the server role and approved network-management applications or supporting services deployed for this site.',['server']],['Trace Ethernet connections','Identify switch ports connected to the OSN SCC management interface and other approved management interfaces. Compare with the port schedule.',['switch','scc','aux']],['Review VLAN separation','Understand which management VLAN carries network-element management traffic. Verify against the approved network design.',['switch']],['Review the routed path','Trace the switch uplink towards the Cisco router and approved management gateway or NOC path. Do not invent or change IP addressing.',['router','switch']],['Verify management reachability','Using the authorized NMS or local management tool, confirm that the OSN network element is reachable and inventory and alarms can be read.',['server','scc']]]},
+ {id:'service',title:'OTN / WDM Service Path',group:'Transmission',accent:'#6D56A5',purpose:'Visualize how a client service is mapped through OTN and carried over the optical WDM path to the remote site.',safety:'Conceptual service-flow demonstration only. Actual cross-connects, wavelengths and protection settings must come from the approved engineering design and change procedure.',flow:[['Client Service','Ethernet / client signal',[]],['OTN Processing','Service mapping',['osn9800']],['WDM Optical Layer','Mux / WSS / Amplifier',['tmd20','wsmd9','dap','dapxf']],['ODF Fibre','Physical line connection',['odf']],['Remote Node','Far-end transport',[]]],steps:[['Identify the client service','Start from the approved service request and identify the client interface, service capacity, endpoints and required protection.',['osn9800']],['Review OTN mapping','Understand how the client signal is adapted and mapped into the OTN transport structure by the configured service boards.',['osn9800']],['Follow the WDM path','Trace the configured optical channel through the relevant multiplexer, wavelength-selective switch and amplifier functions.',['tmd20','wsmd9','dap','dapxf']],['Follow the physical fibre path','Connect the logical optical path to assigned ODF ports and the external fibre route in the approved fibre schedule.',['odf','tmd20','wsmd9']],['Confirm the remote endpoint','Check that the far-end node and corresponding service endpoint are the expected destinations.',['opm8','osn9800']]]},
+ {id:'verify',title:'Optical Testing & Acceptance',group:'Testing',accent:'#0F8B82',purpose:'Review measurements and checks used to confirm the optical link and provisioned service meet the design criteria.',safety:'Use calibrated optical test equipment and approved procedures. Never look into a potentially live optical connector.',flow:[['ODF','Patch and route identity',['odf']],['Optical Interface','Tx / Rx levels',['tmd20','wsmd9','dap']],['OPM8','Power / wavelength / OSNR',['opm8']],['Remote End','Far-end confirmation',['osn9800']]],steps:[['Confirm patch records','Check actual ODF port and fibre IDs against approved route schedules and remote-end records.',['odf']],['Review optical power','Compare measured transmit and receive optical power with expected interface ranges and the engineered link budget.',['dap','tmd20','wsmd9']],['Review channel quality','Review per-channel wavelength and OSNR measurements where supported by the installed monitoring configuration.',['opm8']],['Confirm far-end status','Verify remote OSN interface and expected optical channel are present and free from relevant active alarms.',['osn9800','opm8']],['Accept or raise a fault','Record results against acceptance criteria. Escalate out-of-range measurements instead of adjusting optical power without approval.',['opm8','scc']]]},
+ {id:'alarms',title:'Alarm Response & Handover',group:'Operations',accent:'#B34D59',purpose:'Demonstrate a disciplined method for tracing alarms, recording impact and handing over maintenance findings.',safety:'Do not clear, suppress or acknowledge alarms merely to make a display appear normal. Follow NOC escalation and maintenance procedures.',flow:[['NMS / Server','Alarm notification',['server']],['DCN Path','Management reachability',['switch','router']],['OSN SCC','NE / board alarms',['scc']],['Affected Area','Power / optical / fibre',['dpdu','opm8','odf']]],steps:[['Capture the alarm context','Record alarm name, severity, time, affected network element and service impact from the authorized management view.',['server','scc']],['Check management reachability','Confirm whether the network element is reachable through DCN. Distinguish management-path issues from equipment or optical-service issues.',['switch','router','server']],['Trace the affected subsystem','Use alarm text and approved fault-isolation guidance to identify whether power, cooling, a board, an optical interface or fibre is implicated.',['wdm-dpdu','wdm-piu','fantray','opm8','odf']],['Record evidence and escalation','Capture measurements, timestamps, configuration references and actions taken. Escalate to the responsible transmission or power team.',['scc','opm8','server']],['Complete the handover','Document final condition, outstanding alarms, service impact, approved corrective actions and follow-up monitoring.',['server','scc']]]}
+];
+
+function findProcedureProduct(tokens) {
+  if (!Array.isArray(tokens) || !tokens.length) return null;
+  const items=PROJECT_PRODUCTS.map(p=>({p,text:(p.id+' '+p.name+' '+p.nodeName+' '+p.category).toLowerCase()}));
+  for(const token of tokens){const key=String(token||'').toLowerCase();if(!key)continue;const match=items.find(x=>x.text.includes(key));if(match)return match.p;}
+  return null;
+}
+function openProcedureEquipment(tokens) {
+  const product=findProcedureProduct(tokens);
+  if(!product){toast('No matching selectable equipment is loaded in the current 3D room.');return;}
+  sendProjectCommand('select',{id:product.id});
+}
+function changeProcedure(index){PROCEDURE_INDEX=Math.max(0,Math.min(PROJECT_PROCEDURES.length-1,index));PROCEDURE_STEP=0;draw();}
+function drawProcedureFlow(proc,x,y,w,elapsed){
+  const nodes=proc.flow,gap=12,nodeW=Math.min(172,(w-36-gap*(nodes.length-1))/nodes.length);
+  const total=nodeW*nodes.length+gap*(nodes.length-1),startX=x+(w-total)/2,nodeY=y+78,nodeH=88,midY=nodeY+nodeH/2;
+  g.save();g.strokeStyle='#A7C5D8';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(startX+nodeW/2,midY);
+  for(let i=1;i<nodes.length;i++)g.lineTo(startX+i*(nodeW+gap)+nodeW/2,midY);
+  g.stroke();
+  for(let k=0;k<3;k++){const phase=(elapsed*.22+k/3)%1,seg=Math.min(nodes.length-2,Math.floor(phase*(nodes.length-1))),local=phase*(nodes.length-1)-seg;
+    const x1=startX+seg*(nodeW+gap)+nodeW/2,x2=startX+(seg+1)*(nodeW+gap)+nodeW/2;
+    g.beginPath();g.fillStyle=proc.accent;g.shadowColor=proc.accent;g.shadowBlur=12;g.arc(x1+(x2-x1)*local,midY,5,0,Math.PI*2);g.fill();}
+  g.restore();
+  nodes.forEach((node,i)=>{const nx=startX+i*(nodeW+gap);box(nx,nodeY,nodeW,nodeH,'#F2F7FB',10,3);rr(nx,nodeY,nodeW,nodeH,10);stroke('#CAD8E5',1);g.fillStyle=proc.accent;rr(nx+10,nodeY+10,5,nodeH-20,3);g.fill();
+    Tx(String(i+1).padStart(2,'0'),nx+23,nodeY+28,12,proc.accent,700);
+    wrap(node[0],nodeW-26,14,700).slice(0,2).forEach((line,j)=>Tx(line,nx+13,nodeY+50+j*17,14,'#15324A',700));
+    wrap(node[1],nodeW-24,11,500).slice(0,2).forEach((line,j)=>Tx(line,nx+13,nodeY+75+j*13,11,'#52677A',500));
+    const product=findProcedureProduct(node[2]);B(nx+4,nodeY+nodeH+12,nodeW-8,30,product?'View in 3D':'No local model',()=>{if(product)openProcedureEquipment(node[2]);},{bg:product?'#123E82':'#DDE5EC',color:product?'#FFFFFF':'#64748B',disabled:!product,size:12,id:'procedure-flow-'+proc.id+'-'+i,r:7});
+  });
+}
+function appProcedures(){
+  appHeader('Working Procedures','Animated optical transmission workflows','#0F8B82');
+  const lx=MX+18,ly=MY+72,lw=300,lh=MH-92,dx=MX+334,dy=MY+72,dw=MW-352;
+  box(lx,ly,lw,lh,'#FFFFFF',12);rr(lx,ly,lw,lh,12);stroke(TH.line,1);Tx('PROCEDURE LIBRARY',lx+18,ly+28,12,'#64748B',700);
+  PROJECT_PROCEDURES.forEach((proc,i)=>{const y=ly+42+i*86,sel=i===PROCEDURE_INDEX;if(y+78>ly+lh-48)return;box(lx+8,y,lw-16,74,sel?'#E5F2FA':'#F7FAFC',9);if(sel){g.fillStyle=proc.accent;rr(lx+8,y,5,74,3);g.fill();}
+    Tx(String(i+1).padStart(2,'0'),lx+22,y+25,12,proc.accent,700);wrap(proc.title,lw-62,14,700).slice(0,2).forEach((line,j)=>Tx(line,lx+48,y+25+j*17,14,TH.ink,700));Tx(proc.group,lx+48,y+60,11,'#64748B',500);
+    hit(lx+8,y,lw-16,74,()=>changeProcedure(i),'procedure-select-'+proc.id);});
+  const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX],step=proc.steps[PROCEDURE_STEP],doneCount=proc.steps.filter((_,i)=>PROCEDURE_COMPLETED.has(proc.id+':'+i)).length;
+  box(dx,dy,dw,78,'#FFFFFF',12);rr(dx,dy,dw,78,12);stroke(TH.line,1);Tx(proc.group.toUpperCase()+'  ·  PROCEDURE '+String(PROCEDURE_INDEX+1).padStart(2,'0'),dx+18,dy+25,11,proc.accent,700);Tx(fit(proc.title,dw-38,21,700),dx+18,dy+55,21,TH.ink,700);Tx(fit(proc.purpose,dw-38,13,500),dx+18,dy+72,13,'#52677A',500);
+  const fy=dy+90,fh=214;box(dx,fy,dw,fh,'#FFFFFF',12);rr(dx,fy,dw,fh,12);stroke(TH.line,1);Tx('ANIMATED PROCESS FLOW  ·  ILLUSTRATIVE',dx+18,fy+25,11,'#64748B',700);drawProcedureFlow(proc,dx+10,fy+4,dw-20,performance.now()/1000);
+  const sy=fy+228,sh=MH-(sy-MY)-84;box(dx,sy,dw,sh,'#FFFFFF',12);rr(dx,sy,dw,sh,12);stroke(TH.line,1);
+  Tx('CURRENT STEP  '+String(PROCEDURE_STEP+1).padStart(2,'0')+' / '+proc.steps.length,dx+20,sy+26,11,proc.accent,700);Tx(fit(step[0],dw-40,19,700),dx+20,sy+58,19,TH.ink,700);
+  wrap(step[1],dw-42,14,500).slice(0,3).forEach((line,j)=>Tx(line,dx+20,sy+88+j*20,14,'#334155',500));
+  const safetyY=sy+158;box(dx+16,safetyY,dw-32,56,'#FFF7E6',8);rr(dx+16,safetyY,dw-32,56,8);stroke('#E8D19A',1);Tx('SAFETY / SCOPE',dx+28,safetyY+19,10,'#9A6814',700);wrap(proc.safety,dw-62,11,500).slice(0,2).forEach((line,j)=>Tx(line,dx+28,safetyY+36+j*13,11,'#77551C',500));
+  const btnY=sy+sh-112,barX=dx+18,barY=sy+sh-58,barW=dw-36,complete=PROCEDURE_COMPLETED.has(proc.id+':'+PROCEDURE_STEP);
+  box(barX,barY,barW,6,'#E2E8F0',3);box(barX,barY,barW*doneCount/proc.steps.length,6,proc.accent,3);Tx(doneCount+' / '+proc.steps.length+' steps marked complete',barX,barY+27,11,'#64748B',600);
+  B(dx+18,btnY,116,38,'← Previous',()=>{PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);draw();},{bg:'#334155',size:12,id:'procedure-prev',disabled:PROCEDURE_STEP===0});
+  B(dx+144,btnY,140,38,complete?'Step Completed':'Mark Complete',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#0F766E',size:12,id:'procedure-done'});
+  B(dx+294,btnY,116,38,'Next Step →',()=>{PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);draw();},{bg:'#123E82',size:12,id:'procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1});
+  const target=findProcedureProduct(step[2]||[]);B(dx+420,btnY,dw-438,38,target?'View Related Equipment in 3D':'Equipment not in this room',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#DDE5EC',color:target?'#FFFFFF':'#64748B',disabled:!target,size:12,id:'procedure-focus'});
+  Tx('Training simulation only · no power switching, live fibre changes or network configuration are sent.',dx+18,sy+sh-12,10,'#64748B',500);
+}
+
 function sendProjectCommand(type, payload = {}) {
   if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'optical-transmission-lab', type, ...payload }, location.origin);
 }
@@ -801,7 +866,7 @@ window.addEventListener('message', (event) => {
       if (at >= 0) PROJECT_PRODUCTS[at] = { ...PROJECT_PRODUCTS[at], ...PROJECT_SELECTION };
       else PROJECT_PRODUCTS.push(PROJECT_SELECTION);
     }
-    if (UI.app === 'components') draw();
+    if (UI.app === 'components' || UI.app === 'procedures') draw();
   } else if (msg.type === 'clear-selection') {
     PROJECT_SELECTION = null;
     if (UI.app === 'components') draw();
@@ -940,7 +1005,7 @@ function draw() {
   topBar(); if (document.body.classList.contains('hcia-embedded')) projectSidebar(); else sidebar();
   g.save(); rr(MX, MY, MW, MH, 12); g.clip();
   const embeddedMode = document.body.classList.contains('hcia-embedded');
-  const appViews = embeddedMode ? { project: appProject, components: appComponents, guide: appGuide } : { project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks };
+  const appViews = embeddedMode ? { project: appProject, components: appComponents, procedures: appProcedures, guide: appGuide } : { project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks };
   const activeView = appViews[UI.app] || (embeddedMode ? appProject : appHome);
   if (embeddedMode && !appViews[UI.app]) UI.app = 'project';
   activeView();
@@ -965,8 +1030,8 @@ function topBar() {
   g.fillStyle = '#ffffff'; rr(14, 10, 50, 52, 12); g.fill();
   if (LOGO.ready) drawLogo(g, 'em', 17, 12, 44, 48); else Tx('λ', 39, 46, 28, '#0A2A5E', 700, 'center');
   Tx(document.body.classList.contains('hcia-embedded') ? 'Optical Transmission' : 'HCIA-Transmission', 74, 35, 20, '#ffffff', 700); Tx(document.body.classList.contains('hcia-embedded') ? 'PROJECT INTERACTIVE WORKSPACE' : 'MY-COMMUNICATION LAB', 74, 56, 12, '#EAC97F', 700);
-  const apps = document.body.classList.contains('hcia-embedded') ? [['project', 'Project'], ['components', 'Components'], ['guide', 'How to Interact']] : [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
-  const embeddedNav = document.body.classList.contains('hcia-embedded'), ax = embeddedNav ? 520 : 300, aw = embeddedNav ? 150 : 108, step = embeddedNav ? 160 : 112;
+  const apps = document.body.classList.contains('hcia-embedded') ? [['project', 'Project'], ['components', 'Components'], ['procedures', 'Procedures'], ['guide', 'Guide']] : [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
+  const embeddedNav = document.body.classList.contains('hcia-embedded'), ax = embeddedNav ? 420 : 300, aw = embeddedNav ? 150 : 108, step = embeddedNav ? 160 : 112;
   box(ax - 5, 12, apps.length * step + 6, 48, 'rgba(255,255,255,0.05)', 14); rr(ax - 5, 12, apps.length * step + 6, 48, 14); stroke('rgba(255,255,255,0.08)', 1);
   let x = ax; for (const [k, l] of apps) { const on = UI.app === k; B(x, 17, aw, 38, l, () => { UI.app = k; UI.focus = null; UI.menu = null; draw(); }, { sel: on, selBg: TH[k], bg: '#0A2A5E', id: 'app' + k, size: 16, flat: !on, r: 10, color: on ? '#fff' : '#a5b4c8' }); x += step; }
   const embeddedOnly = document.body.classList.contains('hcia-embedded');
@@ -1208,7 +1273,7 @@ function projectSidebar() {
   Tx('PROJECT WORKSPACE', 28, 126, 13, '#EAC97F', 700);
   Tx('Optical Transmission', 28, 162, 23, '#ffffff', 700);
   Tx('Live 3D project controls', 28, 190, 14, '#9fb3c8', 500);
-  [['project','Project Overview'],['components','Component Explorer'],['guide','Interaction Guide']].forEach(([key,label],i) => B(22,224+i*58,356,46,label,()=>{UI.app=key;draw();},{align:'left',bg:'#123E82',sel:UI.app===key,selBg:'#087eaf',size:16,id:'project-side-'+key,r:9}));
+  [['project','Project Overview'],['components','Component Explorer'],['procedures','Working Procedures'],['guide','Interaction Guide']].forEach(([key,label],i) => B(22,210+i*50,356,42,label,()=>{UI.app=key;draw();},{align:'left',bg:'#123E82',sel:UI.app===key,selBg:'#087eaf',size:16,id:'project-side-'+key,r:9}));
   box(22,420,356,112,'rgba(255,255,255,0.05)',12); rr(22,420,356,112,12); stroke('rgba(255,255,255,0.08)',1);
   Tx('LOADED 3D COMPONENTS',42,452,12,'#8FDDFF',700); Tx(String(PROJECT_PRODUCTS.length),42,500,34,'#ffffff',700); Tx('from the active GLB scene',96,496,14,'#9fb3c8',500);
   if(PROJECT_SELECTION){box(22,552,356,126,'rgba(0,188,255,0.10)',12);rr(22,552,356,126,12);stroke('rgba(0,188,255,0.35)',1);Tx('CURRENT SELECTION',42,582,12,'#8FDDFF',700);wrap(PROJECT_SELECTION.name,310,16,700).slice(0,2).forEach((line,j)=>Tx(line,42,614+j*22,16,'#ffffff',700));B(42,636,140,30,'Clear selection',()=>sendProjectCommand('deselect'),{bg:'#8a3440',size:13,id:'side-clear'});}
@@ -2386,7 +2451,7 @@ setInterval(saveNow, 3000);
 /* =====================================================================
    LOOP
    ===================================================================== */
-const clock = new THREE.Clock(); let lastBlink = 0;
+const clock = new THREE.Clock(); let lastBlink = 0, lastProcedureFrame = 0;
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   rig.position.lerp(rigTarget, 1 - Math.pow(0.002, dt));
@@ -2411,6 +2476,7 @@ function loop() {
   for (const o of Object.values(FIBER3D)) { o.t = (o.t + dt * 0.35) % 1; o.pulse.position.copy(o.curve.getPointAt(o.t)); }
   const liveUI = UI.focus || UI.app === 'cli' || UI.app === 'topo' || UI.app === 'racks' || (M.meta && M.meta.mode === 'challenge' && M.meta.finished == null) || (UI.note && performance.now() - UI.note.t < 6700);
   if (liveUI && t - lastBlink > 0.25) { lastBlink = t; draw(); } // caret blink, alarm pulse, timer, notices
+  if (UI.app === 'procedures' && t - lastProcedureFrame > 0.06) { lastProcedureFrame = t; draw(); } // Animated procedure flow
   if (UI.toast && performance.now() - UI.toastT > 4500 && performance.now() - UI.toastT < 4600) draw();
   if (!is2D || renderer.xr.isPresenting) renderer.render(scene, camera);
 }
@@ -2420,7 +2486,7 @@ function loop() {
   const params = new URLSearchParams(location.search);
   const embedded = params.get('embed') === '1';
   const requestedApp = params.get('app');
-  const validApps = ['project', 'components', 'guide'];
+  const validApps = ['project', 'components', 'procedures', 'guide'];
   UI.app = embedded && validApps.includes(requestedApp) ? requestedApp : 'home';
   let view = null; try { view = localStorage.getItem('hciaVRcfg.view'); } catch (e) { }
   if (embedded) document.body.classList.add('hcia-embedded');
