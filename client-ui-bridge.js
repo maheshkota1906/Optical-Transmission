@@ -99,6 +99,46 @@
         iframe
       };
 
+      const sendToLab = (type, payload = {}) => {
+        if (iframe.contentWindow) iframe.contentWindow.postMessage({ source: 'optical-transmission-host', type, ...payload }, location.origin);
+      };
+      const serializeProduct = (p) => p ? ({
+        id:p.id, name:p.name, nodeName:p.modelRoot && p.modelRoot.name || '',
+        category:p.category, manufacturer:p.manufacturer || '',
+        description:p.description || '',
+        descriptionEnglish:p.descriptionEnglish || p.description || '',
+        descriptionArabic:p.descriptionArabic || ''
+      }) : null;
+      const publishProducts = () => {
+        const products=app.currentLevel && Array.isArray(app.currentLevel.products)?app.currentLevel.products.map(serializeProduct).filter(Boolean):[];
+        sendToLab('products',{products});
+        sendToLab('selection',{product:serializeProduct(app.selectedProduct)});
+      };
+      const onLabMessage=(event)=>{
+        if(event.source!==iframe.contentWindow||event.origin!==location.origin)return;
+        const msg=event.data||{};if(msg.source!=='optical-transmission-lab')return;
+        if(msg.type==='ready'||msg.type==='request-products'){publishProducts();return;}
+        if(msg.type==='select'){
+          const products=app.currentLevel&&app.currentLevel.products||[];
+          const product=products.find(p=>String(p.id)===String(msg.id));
+          if(!product||!product.modelRoot)return;
+          if(app.currentState==='welcome'&&typeof app.setAppState==='function')app.setAppState('explore');
+          app.selectObject(product.modelRoot);
+          if(typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();
+          return;
+        }
+        if(msg.type==='focus'){if(app.selectedProduct&&typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();return;}
+        if(msg.type==='deselect'){if(app.selectedProduct&&typeof app.deselectProduct==='function')app.deselectProduct(true);return;}
+      };
+      window.addEventListener('message',onLabMessage);
+      const originalSelectObject=app.selectObject.bind(app);
+      app.selectObject=function(root){const result=originalSelectObject.apply(app,arguments);sendToLab('selection',{product:serializeProduct(app.selectedProduct)});return result;};
+      const originalDeselectProduct=app.deselectProduct.bind(app);
+      app.deselectProduct=function(){const result=originalDeselectProduct.apply(app,arguments);sendToLab('clear-selection');return result;};
+      const originalLoadLevel=app.loadLevel.bind(app);
+      app.loadLevel=function(level){const result=originalLoadLevel.apply(app,arguments);window.setTimeout(publishProducts,0);return result;};
+      window.setTimeout(publishProducts,0);
+
       iframe.addEventListener('load', () => {
         try {
           const style = iframe.contentDocument.createElement('style');
