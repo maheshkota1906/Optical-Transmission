@@ -29,6 +29,13 @@
         'border-radius:14px', 'background:#06183a',
         'box-shadow:0 18px 60px rgba(0,0,0,.58)'
       ].join(';');
+      // Enforce the original centred, full-size modal even if host CSS contains
+      // older docked-panel rules.
+      [
+        ['position','fixed'], ['left','50%'], ['right','auto'], ['top','50%'], ['bottom','auto'],
+        ['transform','translate(-50%,-50%)'], ['width','min(1100px,90vw)'],
+        ['height','min(760px,86vh)'], ['max-width','90vw'], ['max-height','86vh']
+      ].forEach(([property,value]) => panel.style.setProperty(property,value,'important'));
 
       const bar = document.createElement('div');
       bar.style.cssText = 'height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:linear-gradient(90deg,#082b4b,#0b4164);color:#eafaff;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em';
