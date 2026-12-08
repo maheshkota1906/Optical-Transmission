@@ -939,7 +939,11 @@ function draw() {
   const bgG = g.createLinearGradient(0, 0, 0, PH); bgG.addColorStop(0, '#06183A'); bgG.addColorStop(1, '#020D24'); g.fillStyle = bgG; g.fillRect(0, 0, PW, PH);
   topBar(); if (document.body.classList.contains('hcia-embedded')) projectSidebar(); else sidebar();
   g.save(); rr(MX, MY, MW, MH, 12); g.clip();
-  (document.body.classList.contains('hcia-embedded') ? ({ project: appProject, components: appComponents, guide: appGuide }) : ({ project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks }))[UI.app]();
+  const embeddedMode = document.body.classList.contains('hcia-embedded');
+  const appViews = embeddedMode ? { project: appProject, components: appComponents, guide: appGuide } : { project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks };
+  const activeView = appViews[UI.app] || (embeddedMode ? appProject : appHome);
+  if (embeddedMode && !appViews[UI.app]) UI.app = 'project';
+  activeView();
   g.restore();
   if (UI.dialog) drawDialog();
   if ((UI.focus || UI.app === 'cli') && UI.kb) drawKeyboard();
