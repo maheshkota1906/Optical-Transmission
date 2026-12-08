@@ -772,7 +772,7 @@ let PROJECT_SELECTION = null;
 let PROJECT_CATEGORY = 'All';
 let PROJECT_PAGE = 0;
 let PROJECT_LANGUAGE = 'en';
-let PROCEDURE_INDEX = 0, PROCEDURE_STEP = 0;
+let PROCEDURE_INDEX = 0, PROCEDURE_STEP = 0, PROCEDURE_PLAYING = false, PROCEDURE_PLAY_START = 0, PROCEDURE_PLAY_DURATION = 2800, PROCEDURE_PROGRESS = 0, PROCEDURE_PLAY_INITIALIZED = false;
 const PROCEDURE_COMPLETED = new Set();
 const PROJECT_PROCEDURES = [
  {id:'readiness',title:'Site Readiness & Safety',group:'Commissioning',accent:'#B8862F',purpose:'Establish a safe, documented starting condition before work begins.',safety:'Training guidance only. Follow approved site method statements, permits, PPE and equipment manuals. Do not operate live power or optical circuits from this UI.',flow:[['Site & racks','Physical installation',['dcn-rack','wdm-rack','odf']],['Power source','Approved A/B supplies',['rectifier','battery']],['Equipment','Inventory & condition',['osn9800','dcn-rack']],['Baseline','Record alarms',['scc','server']]],steps:[['Review the approved work plan','Confirm the work scope, site identity, approved drawings, change window and responsible personnel before starting.',['dcn-rack','wdm-rack']],['Identify the three equipment areas','Locate the DCN rack, WDM transmission rack and ODF cabinet. Match physical labels to the project equipment inventory.',['dcn-rack','wdm-rack','odf']],['Check physical condition','Visually review rack stability, cable management, bonding labels, access clearance, ventilation and equipment identification. Record any visible damage.',['dcn-rack','wdm-rack','odf']],['Establish a baseline','Record the existing equipment state and active alarms before approved work. Do not clear alarms without the responsible operator.',['scc','server']]]},
@@ -796,26 +796,70 @@ function openProcedureEquipment(tokens) {
   if(!product){toast('No matching selectable equipment is loaded in the current 3D room.');return;}
   sendProjectCommand('select',{id:product.id});
 }
-function changeProcedure(index){PROCEDURE_INDEX=Math.max(0,Math.min(PROJECT_PROCEDURES.length-1,index));PROCEDURE_STEP=0;draw();}
-function drawProcedureFlow(proc,x,y,w,elapsed){
-  const nodes=proc.flow,gap=12,nodeW=Math.min(172,(w-36-gap*(nodes.length-1))/nodes.length);
+function startProcedurePlayback(fromStep=0,redraw=true){
+  const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX];if(!proc)return;
+  PROCEDURE_STEP=Math.max(0,Math.min(proc.steps.length-1,fromStep));
+  PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);
+  PROCEDURE_PLAY_START=performance.now()-PROCEDURE_STEP*PROCEDURE_PLAY_DURATION;
+  PROCEDURE_PLAYING=true;
+  if(redraw)draw();
+}
+function updateProcedurePlayback(){
+  if(!PROCEDURE_PLAYING)return;
+  const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX];if(!proc)return;
+  const elapsed=Math.max(0,performance.now()-PROCEDURE_PLAY_START);
+  const last=Math.max(0,proc.steps.length-1);
+  PROCEDURE_STEP=Math.min(last,Math.floor(elapsed/PROCEDURE_PLAY_DURATION));
+  PROCEDURE_PROGRESS=Math.min(1,elapsed/(Math.max(1,last)*PROCEDURE_PLAY_DURATION));
+  if(elapsed>=proc.steps.length*PROCEDURE_PLAY_DURATION){
+    PROCEDURE_STEP=last;PROCEDURE_PROGRESS=1;PROCEDURE_PLAYING=false;
+  }
+}
+function toggleProcedurePlayback(){
+  updateProcedurePlayback();
+  if(PROCEDURE_PLAYING){PROCEDURE_PLAYING=false;draw();return;}
+  const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX];
+  if(PROCEDURE_PROGRESS>=1 || PROCEDURE_STEP>=proc.steps.length-1){PROCEDURE_STEP=0;PROCEDURE_PROGRESS=0;}
+  startProcedurePlayback(PROCEDURE_STEP);
+}
+function changeProcedure(index){
+  PROCEDURE_INDEX=Math.max(0,Math.min(PROJECT_PROCEDURES.length-1,index));
+  PROCEDURE_STEP=0;PROCEDURE_PROGRESS=0;startProcedurePlayback(0);
+}
+function drawProcedureFlow(proc,x,y,w,progress){
+  const nodes=proc.flow,gap=nodes.length>4?12:18,nodeW=Math.min(174,(w-28-gap*(nodes.length-1))/nodes.length);
   const total=nodeW*nodes.length+gap*(nodes.length-1),startX=x+(w-total)/2,nodeY=y+78,nodeH=88,midY=nodeY+nodeH/2;
-  g.save();g.strokeStyle='#A7C5D8';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(startX+nodeW/2,midY);
-  for(let i=1;i<nodes.length;i++)g.lineTo(startX+i*(nodeW+gap)+nodeW/2,midY);
-  g.stroke();
-  for(let k=0;k<3;k++){const phase=(elapsed*.22+k/3)%1,seg=Math.min(nodes.length-2,Math.floor(phase*(nodes.length-1))),local=phase*(nodes.length-1)-seg;
-    const x1=startX+seg*(nodeW+gap)+nodeW/2,x2=startX+(seg+1)*(nodeW+gap)+nodeW/2;
-    g.beginPath();g.fillStyle=proc.accent;g.shadowColor=proc.accent;g.shadowBlur=12;g.arc(x1+(x2-x1)*local,midY,5,0,Math.PI*2);g.fill();}
+  const stage=Math.max(0,Math.min(1,progress))*(nodes.length-1),active=Math.min(nodes.length-1,Math.floor(stage+0.00001));
+  g.save();g.lineCap='round';g.lineWidth=4;
+  for(let i=0;i<nodes.length-1;i++){
+    const x1=startX+i*(nodeW+gap)+nodeW+3,x2=startX+(i+1)*(nodeW+gap)-3;
+    g.strokeStyle='#D6E1EA';g.beginPath();g.moveTo(x1,midY);g.lineTo(x2,midY);g.stroke();
+    const amount=Math.max(0,Math.min(1,stage-i));
+    if(amount>0){g.strokeStyle=proc.accent;g.beginPath();g.moveTo(x1,midY);g.lineTo(x1+(x2-x1)*amount,midY);g.stroke();}
+    if(i===active && amount>0 && amount<1){
+      const pulseX=x1+(x2-x1)*amount;
+      g.beginPath();g.fillStyle=proc.accent;g.shadowColor=proc.accent;g.shadowBlur=10;g.arc(pulseX,midY,5,0,Math.PI*2);g.fill();g.shadowBlur=0;
+    }
+  }
   g.restore();
-  nodes.forEach((node,i)=>{const nx=startX+i*(nodeW+gap);box(nx,nodeY,nodeW,nodeH,'#F2F7FB',10,3);rr(nx,nodeY,nodeW,nodeH,10);stroke('#CAD8E5',1);g.fillStyle=proc.accent;rr(nx+10,nodeY+10,5,nodeH-20,3);g.fill();
-    Tx(String(i+1).padStart(2,'0'),nx+23,nodeY+28,12,proc.accent,700);
-    wrap(node[0],nodeW-26,14,700).slice(0,2).forEach((line,j)=>Tx(line,nx+13,nodeY+50+j*17,14,'#15324A',700));
-    wrap(node[1],nodeW-24,11,500).slice(0,2).forEach((line,j)=>Tx(line,nx+13,nodeY+75+j*13,11,'#52677A',500));
-    const product=findProcedureProduct(node[2]);B(nx+4,nodeY+nodeH+12,nodeW-8,30,product?'View in 3D':'No local model',()=>{if(product)openProcedureEquipment(node[2]);},{bg:product?'#123E82':'#DDE5EC',color:product?'#FFFFFF':'#64748B',disabled:!product,size:12,id:'procedure-flow-'+proc.id+'-'+i,r:7});
+  nodes.forEach((node,i)=>{
+    const nx=startX+i*(nodeW+gap),done=i<active||(progress>=1&&i===nodes.length-1),current=i===active&&progress<1;
+    const fill=done?'#E8F6F0':current?'#EAF3FF':'#F5F8FB',edge=done?'#A7D9C3':current?proc.accent:'#D7E0E8';
+    box(nx,nodeY,nodeW,nodeH,fill,10,3);rr(nx,nodeY,nodeW,nodeH,10);stroke(edge,current?2:1);
+    g.fillStyle=done?'#15803D':current?proc.accent:'#94A3B8';rr(nx+10,nodeY+10,5,nodeH-20,3);g.fill();
+    Tx(String(i+1).padStart(2,'0'),nx+23,nodeY+27,11,done?'#15803D':current?proc.accent:'#64748B',700);
+    const status=done?'DONE':current?'IN PROGRESS':'UP NEXT';
+    Tx(status,nx+nodeW-12,nodeY+27,9,done?'#15803D':current?proc.accent:'#94A3B8',700,'right');
+    wrap(node[0],nodeW-26,13,700).slice(0,2).forEach((line,j)=>Tx(line,nx+13,nodeY+50+j*16,13,'#15324A',700));
+    wrap(node[1],nodeW-24,10,500).slice(0,2).forEach((line,j)=>Tx(line,nx+13,nodeY+76+j*12,10,'#52677A',500));
   });
+  Tx('START',startX,nodeY-12,9,'#64748B',700);
+  Tx('FINISH',startX+(nodes.length-1)*(nodeW+gap)+nodeW,nodeY-12,9,'#64748B',700,'right');
 }
 function appProcedures(){
-  appHeader('Working Procedures','Animated optical transmission workflows','#0F8B82');
+  appHeader('Working Procedures','2D step-by-step optical transmission walkthroughs','#0F8B82');
+  if(!PROCEDURE_PLAY_INITIALIZED){PROCEDURE_PLAY_INITIALIZED=true;startProcedurePlayback(0,false);}
+  updateProcedurePlayback();
   const lx=MX+18,ly=MY+72,lw=300,lh=MH-92,dx=MX+334,dy=MY+72,dw=MW-352;
   box(lx,ly,lw,lh,'#FFFFFF',12);rr(lx,ly,lw,lh,12);stroke(TH.line,1);Tx('PROCEDURE LIBRARY',lx+18,ly+28,12,'#64748B',700);
   PROJECT_PROCEDURES.forEach((proc,i)=>{const y=ly+42+i*86,sel=i===PROCEDURE_INDEX;if(y+78>ly+lh-48)return;box(lx+8,y,lw-16,74,sel?'#E5F2FA':'#F7FAFC',9);if(sel){g.fillStyle=proc.accent;rr(lx+8,y,5,74,3);g.fill();}
@@ -823,16 +867,16 @@ function appProcedures(){
     hit(lx+8,y,lw-16,74,()=>changeProcedure(i),'procedure-select-'+proc.id);});
   const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX],step=proc.steps[PROCEDURE_STEP],doneCount=proc.steps.filter((_,i)=>PROCEDURE_COMPLETED.has(proc.id+':'+i)).length;
   box(dx,dy,dw,78,'#FFFFFF',12);rr(dx,dy,dw,78,12);stroke(TH.line,1);Tx(proc.group.toUpperCase()+'  ·  PROCEDURE '+String(PROCEDURE_INDEX+1).padStart(2,'0'),dx+18,dy+25,11,proc.accent,700);Tx(fit(proc.title,dw-38,21,700),dx+18,dy+55,21,TH.ink,700);Tx(fit(proc.purpose,dw-38,13,500),dx+18,dy+72,13,'#52677A',500);
-  const fy=dy+90,fh=214;box(dx,fy,dw,fh,'#FFFFFF',12);rr(dx,fy,dw,fh,12);stroke(TH.line,1);Tx('ANIMATED PROCESS FLOW  ·  ILLUSTRATIVE',dx+18,fy+25,11,'#64748B',700);drawProcedureFlow(proc,dx+10,fy+4,dw-20,performance.now()/1000);
+  const fy=dy+90,fh=214;box(dx,fy,dw,fh,'#FFFFFF',12);rr(dx,fy,dw,fh,12);stroke(TH.line,1);Tx('2D WORKFLOW  ·  START TO FINISH',dx+18,fy+25,11,'#64748B',700);B(dx+dw-154,fy+8,136,28,PROCEDURE_PLAYING?'Ⅱ  Pause':PROCEDURE_PROGRESS>=1?'↻  Replay':'▶  Play Sequence',toggleProcedurePlayback,{bg:PROCEDURE_PLAYING?'#9A6814':'#0F766E',size:11,id:'procedure-play-sequence',r:7});drawProcedureFlow(proc,dx+10,fy+4,dw-20,PROCEDURE_PROGRESS);
   const sy=fy+228,sh=MH-(sy-MY)-84;box(dx,sy,dw,sh,'#FFFFFF',12);rr(dx,sy,dw,sh,12);stroke(TH.line,1);
-  Tx('CURRENT STEP  '+String(PROCEDURE_STEP+1).padStart(2,'0')+' / '+proc.steps.length,dx+20,sy+26,11,proc.accent,700);Tx(fit(step[0],dw-40,19,700),dx+20,sy+58,19,TH.ink,700);
+  Tx('PROCEDURE STEP  '+String(PROCEDURE_STEP+1).padStart(2,'0')+' / '+proc.steps.length+(PROCEDURE_PLAYING?'  ·  AUTO PLAY':PROCEDURE_PROGRESS>=1?'  ·  FINISHED':'  ·  PAUSED'),dx+20,sy+26,11,proc.accent,700);Tx(fit(step[0],dw-40,19,700),dx+20,sy+58,19,TH.ink,700);
   wrap(step[1],dw-42,14,500).slice(0,3).forEach((line,j)=>Tx(line,dx+20,sy+88+j*20,14,'#334155',500));
   const safetyY=sy+158;box(dx+16,safetyY,dw-32,56,'#FFF7E6',8);rr(dx+16,safetyY,dw-32,56,8);stroke('#E8D19A',1);Tx('SAFETY / SCOPE',dx+28,safetyY+19,10,'#9A6814',700);wrap(proc.safety,dw-62,11,500).slice(0,2).forEach((line,j)=>Tx(line,dx+28,safetyY+36+j*13,11,'#77551C',500));
   const btnY=sy+sh-112,barX=dx+18,barY=sy+sh-58,barW=dw-36,complete=PROCEDURE_COMPLETED.has(proc.id+':'+PROCEDURE_STEP);
   box(barX,barY,barW,6,'#E2E8F0',3);box(barX,barY,barW*doneCount/proc.steps.length,6,proc.accent,3);Tx(doneCount+' / '+proc.steps.length+' steps marked complete',barX,barY+27,11,'#64748B',600);
-  B(dx+18,btnY,116,38,'← Previous',()=>{PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);draw();},{bg:'#334155',size:12,id:'procedure-prev',disabled:PROCEDURE_STEP===0});
+  B(dx+18,btnY,116,38,'← Previous',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#334155',size:12,id:'procedure-prev',disabled:PROCEDURE_STEP===0});
   B(dx+144,btnY,140,38,complete?'Step Completed':'Mark Complete',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#0F766E',size:12,id:'procedure-done'});
-  B(dx+294,btnY,116,38,'Next Step →',()=>{PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);draw();},{bg:'#123E82',size:12,id:'procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1});
+  B(dx+294,btnY,116,38,'Next Step →',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#123E82',size:12,id:'procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1});
   const target=findProcedureProduct(step[2]||[]);B(dx+420,btnY,dw-438,38,target?'View Related Equipment in 3D':'Equipment not in this room',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#DDE5EC',color:target?'#FFFFFF':'#64748B',disabled:!target,size:12,id:'procedure-focus'});
   Tx('Training simulation only · no power switching, live fibre changes or network configuration are sent.',dx+18,sy+sh-12,10,'#64748B',500);
 }
