@@ -6218,12 +6218,29 @@
 
 
 
-  // Boot Application
-  window.addEventListener('DOMContentLoaded', () => {
-    window.app = new WalkthroughApp();
-  });
+  // Boot immediately: this script is already at the end of the document, so
+  // every application element exists. Do not wait for DOMContentLoaded, because
+  // an optional deferred UI bridge must never block the core walkthrough startup.
+  (() => {
+    if (window.__opticalWalkthroughBooted) return;
+    window.__opticalWalkthroughBooted = true;
+    try {
+      window.app = new WalkthroughApp();
+    } catch (error) {
+      console.error('[Optical Transmission] Application startup failed:', error);
+      const cta = document.getElementById('sp-cta');
+      const button = document.getElementById('sp-enter');
+      if (cta) cta.textContent = 'Startup error — open browser console';
+      if (button) {
+        button.disabled = true;
+        button.title = error && error.message ? error.message : 'Application startup failed';
+      }
+      const message = document.getElementById('sp-msg');
+      if (message) message.textContent = 'The 3D application could not start. Open Chrome DevTools (F12) → Console and check the first red error.';
+    }
+  })();
   </script>
-  <script src="client-ui-bridge.js?v=13" defer></script>
+  <script src="client-ui-bridge.js?v=13" async></script>
 
   <style>
     #site-switch-button{position:fixed;left:1rem;top:5.2rem;z-index:46;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:168px;min-height:48px;padding:.75rem 1rem;border:1px solid rgba(75,211,255,.95);border-radius:10px;background:rgba(3,27,44,.97);color:#eafaff;font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 8px 24px #0008,0 0 18px rgba(0,190,255,.18);cursor:pointer;backdrop-filter:blur(8px)}
