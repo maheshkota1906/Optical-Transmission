@@ -3511,10 +3511,14 @@
       // Resolve a selected OSN 9800 M12 subrack by its own identity before
       // traversing its children; otherwise the first board (e.g. M520SM)
       // can incorrectly supply the subrack's description.
-      const directAssetKey = isLargeDcnRack ? 'dcnrack42u' :
+      const selectedProductId = String(product.id || '').toLowerCase();
+      const rectifierDescriptionKey = selectedProductId.startsWith('rectifier-module') ? 'smrectifiermodule' :
+        selectedProductId.startsWith('rectifier-mcb') ? 'smbreakers' :
+        selectedProductId.startsWith('rectifier-battery') ? 'smbatteries' : '';
+      const directAssetKey = rectifierDescriptionKey || (isLargeDcnRack ? 'dcnrack42u' :
         (isSpareWdmCabinet ? 'sparewdmcabinet' :
         (isLargeWdmRack ? 'wdmcabinetworking' :
-        (isWdmOsnSubrack ? 'wdmosn9800m12subrack' : (assetKeys.map(resolveDescriptionKey).find(Boolean) || ''))));
+        (isWdmOsnSubrack ? 'wdmosn9800m12subrack' : (assetKeys.map(resolveDescriptionKey).find(Boolean) || '')))));
       let assetKey = directAssetKey;
       if (!assetKey && !isLargeDcnRack && !isLargeWdmRack && !isSmokeDetectorAsset && !isSmokeDetectorCollection) {
         productRoot.traverse((node) => {
