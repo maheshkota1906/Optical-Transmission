@@ -20,15 +20,14 @@
       panel.id = 'hcia-floating-panel';
       panel.setAttribute('aria-label', 'Optical Transmission project controls');
       panel.style.cssText = [
-        // Camera-facing screen-space panel: it stays centred in the player's
-        // view instead of sitting in a corner of the browser window.
-        'position:fixed', 'left:50%', 'top:50%',
-        'transform:translate(-50%,-50%)', 'width:min(1100px,90vw)',
-        'height:min(760px,86vh)', 'min-width:min(320px,92vw)',
-        'min-height:min(320px,72vh)', 'display:none', 'flex-direction:column',
-        'overflow:hidden', 'z-index:120', 'border:1px solid rgba(75,190,235,.82)',
-        'border-radius:14px', 'background:#06183a',
-        'box-shadow:0 18px 60px rgba(0,0,0,.58)'
+        // Dock the workspace to the left so focused equipment remains visible
+        // in the unobstructed right-hand portion of the 3D scene.
+        'position:fixed', 'left:12px', 'top:50%', 'transform:translateY(-50%)',
+        'width:min(44vw,680px)', 'height:min(82vh,760px)',
+        'min-width:min(320px,44vw)', 'min-height:min(320px,62vh)',
+        'display:none', 'flex-direction:column', 'overflow:hidden', 'z-index:120',
+        'border:1px solid rgba(75,190,235,.82)', 'border-radius:14px',
+        'background:#06183a', 'box-shadow:0 18px 55px rgba(0,0,0,.55)'
       ].join(';');
 
       const bar = document.createElement('div');
@@ -155,16 +154,14 @@
           if(app.currentState==='welcome'&&typeof app.setAppState==='function')app.setAppState('explore');
           app.selectObject(product.modelRoot, { source: 'project-ui' });
           if (msg.focus3d) {
-            // Hide the floating workspace before moving the camera so the selected
-            // equipment is visible throughout the focus animation.
-            setOpen(false);
+            // Keep the workspace open but docked to the left; the focused equipment
+            // stays visible in the open 3D viewport on the right.
             if(typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();
           }
           return;
         }
         if(msg.type==='focus'){
           if(app.selectedProduct&&typeof app.focusCameraOnProduct==='function') {
-            setOpen(false);
             app.focusCameraOnProduct();
           }
           return;
