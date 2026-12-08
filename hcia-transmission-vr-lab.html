@@ -765,6 +765,50 @@ function importProgress() { if (renderer.xr.isPresenting) { toast('Import is not
    UI STATE
    ===================================================================== */
 const UI = { app: 'home', dialog: null, menu: null, focus: null, shift: false, toast: '', toastT: 0, win: null, kb: true, taskOpen: -1, note: null, topoSel: null, rackHi: null, live: null, timerT: null, savedAt: 0 };
+
+// Live data mirrored from the actual Optical Transmission walkthrough (index.html).
+const PROJECT_PRODUCTS = [];
+let PROJECT_SELECTION = null;
+let PROJECT_CATEGORY = 'All';
+let PROJECT_PAGE = 0;
+let PROJECT_LANGUAGE = 'en';
+function sendProjectCommand(type, payload = {}) {
+  if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'optical-transmission-lab', type, ...payload }, location.origin);
+}
+function cleanProjectProduct(p) {
+  if (!p || !p.id) return null;
+  return {
+    id: String(p.id), name: String(p.name || p.nodeName || 'Unnamed component'),
+    nodeName: String(p.nodeName || ''), category: String(p.category || 'Other equipment'),
+    manufacturer: String(p.manufacturer || ''), description: String(p.description || ''),
+    descriptionEnglish: String(p.descriptionEnglish || p.description || ''),
+    descriptionArabic: String(p.descriptionArabic || '')
+  };
+}
+window.addEventListener('message', (event) => {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  const msg = event.data || {};
+  if (msg.source !== 'optical-transmission-host') return;
+  if (msg.type === 'products') {
+    PROJECT_PRODUCTS.length = 0;
+    (msg.products || []).forEach((p) => { const item = cleanProjectProduct(p); if (item) PROJECT_PRODUCTS.push(item); });
+    if (PROJECT_SELECTION) PROJECT_SELECTION = PROJECT_PRODUCTS.find(p => p.id === PROJECT_SELECTION.id) || PROJECT_SELECTION;
+    draw();
+  } else if (msg.type === 'selection') {
+    PROJECT_SELECTION = cleanProjectProduct(msg.product);
+    if (PROJECT_SELECTION) {
+      const at = PROJECT_PRODUCTS.findIndex(p => p.id === PROJECT_SELECTION.id);
+      if (at >= 0) PROJECT_PRODUCTS[at] = { ...PROJECT_PRODUCTS[at], ...PROJECT_SELECTION };
+      else PROJECT_PRODUCTS.push(PROJECT_SELECTION);
+    }
+    if (UI.app === 'components') draw();
+  } else if (msg.type === 'clear-selection') {
+    PROJECT_SELECTION = null;
+    if (UI.app === 'components') draw();
+  }
+});
+sendProjectCommand('ready');
+
 function note(text, kind = 'info') { UI.note = { text, kind, t: performance.now() }; }
 const EXP = { ne: null, src: 'lct', fn: 'Slot Layout', board: null, shelf: 0, buf: {}, queried: false, result: null };
 const CLI = { lines: [], input: '', ne: null };
@@ -893,9 +937,9 @@ function draw() {
   if (UI.app !== 'home') M.meta.lastApp = UI.app;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingQuality = 'high';
   const bgG = g.createLinearGradient(0, 0, 0, PH); bgG.addColorStop(0, '#06183A'); bgG.addColorStop(1, '#020D24'); g.fillStyle = bgG; g.fillRect(0, 0, PW, PH);
-  topBar(); sidebar();
+  topBar(); if (document.body.classList.contains('hcia-embedded')) projectSidebar(); else sidebar();
   g.save(); rr(MX, MY, MW, MH, 12); g.clip();
-  ({ project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks })[UI.app]();
+  (document.body.classList.contains('hcia-embedded') ? ({ project: appProject, components: appComponents, guide: appGuide }) : ({ project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks }))[UI.app]();
   g.restore();
   if (UI.dialog) drawDialog();
   if ((UI.focus || UI.app === 'cli') && UI.kb) drawKeyboard();
@@ -917,8 +961,8 @@ function topBar() {
   g.fillStyle = '#ffffff'; rr(14, 10, 50, 52, 12); g.fill();
   if (LOGO.ready) drawLogo(g, 'em', 17, 12, 44, 48); else Tx('λ', 39, 46, 28, '#0A2A5E', 700, 'center');
   Tx('HCIA-Transmission', 74, 35, 20, '#ffffff', 700); Tx('MY-COMMUNICATION LAB', 74, 56, 12, '#EAC97F', 700);
-  const apps = [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
-  const ax = 300, aw = 108, step = 112;
+  const apps = document.body.classList.contains('hcia-embedded') ? [['project', 'Project'], ['components', 'Components'], ['guide', 'How to Interact']] : [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
+  const embeddedNav = document.body.classList.contains('hcia-embedded'), ax = embeddedNav ? 520 : 300, aw = embeddedNav ? 150 : 108, step = embeddedNav ? 160 : 112;
   box(ax - 5, 12, apps.length * step + 6, 48, 'rgba(255,255,255,0.05)', 14); rr(ax - 5, 12, apps.length * step + 6, 48, 14); stroke('rgba(255,255,255,0.08)', 1);
   let x = ax; for (const [k, l] of apps) { const on = UI.app === k; B(x, 17, aw, 38, l, () => { UI.app = k; UI.focus = null; UI.menu = null; draw(); }, { sel: on, selBg: TH[k], bg: '#0A2A5E', id: 'app' + k, size: 16, flat: !on, r: 10, color: on ? '#fff' : '#a5b4c8' }); x += step; }
   const embeddedOnly = document.body.classList.contains('hcia-embedded');
@@ -1155,7 +1199,56 @@ function typeKey(k) {
 }
 
 /* ---------- Optical Transmission project hub ---------- */
+function projectSidebar() {
+  g.fillStyle = vgrad(82, 908, '#0B2753', '#06183A'); rr(10, 82, 380, 908, 16); g.fill(); stroke('rgba(96,165,250,0.15)', 1);
+  Tx('PROJECT WORKSPACE', 28, 126, 13, '#EAC97F', 700);
+  Tx('Optical Transmission', 28, 162, 23, '#ffffff', 700);
+  Tx('Live 3D project controls', 28, 190, 14, '#9fb3c8', 500);
+  [['project','Project Overview'],['components','Component Explorer'],['guide','Interaction Guide']].forEach(([key,label],i) => B(22,224+i*58,356,46,label,()=>{UI.app=key;draw();},{align:'left',bg:'#123E82',sel:UI.app===key,selBg:'#087eaf',size:16,id:'project-side-'+key,r:9}));
+  box(22,420,356,112,'rgba(255,255,255,0.05)',12); rr(22,420,356,112,12); stroke('rgba(255,255,255,0.08)',1);
+  Tx('LOADED 3D COMPONENTS',42,452,12,'#8FDDFF',700); Tx(String(PROJECT_PRODUCTS.length),42,500,34,'#ffffff',700); Tx('from the active GLB scene',96,496,14,'#9fb3c8',500);
+  if(PROJECT_SELECTION){box(22,552,356,126,'rgba(0,188,255,0.10)',12);rr(22,552,356,126,12);stroke('rgba(0,188,255,0.35)',1);Tx('CURRENT SELECTION',42,582,12,'#8FDDFF',700);wrap(PROJECT_SELECTION.name,310,16,700).slice(0,2).forEach((line,j)=>Tx(line,42,614+j*22,16,'#ffffff',700));B(42,636,140,30,'Clear selection',()=>sendProjectCommand('deselect'),{bg:'#8a3440',size:13,id:'side-clear'});}
+  Tx('AQ / HA  ·  WDM / OTN  ·  DCN',28,948,13,'#EAC97F',600);
+}
 function appProject() {
+  box(MX,MY,MW,MH,TH.paper,14);
+  g.save();rr(MX,MY,MW,170,14);g.clip();const hero=g.createLinearGradient(MX,MY,MX+MW,MY+170);hero.addColorStop(0,'#08264f');hero.addColorStop(0.58,'#075985');hero.addColorStop(1,'#0284c7');g.fillStyle=hero;g.fillRect(MX,MY,MW,170);brandArcs(g,MX+MW-150,MY+190,120,14,0.38);brandStripe(g,MX,MY+166,MW,4);g.restore();
+  Tx('OPTICAL TRANSMISSION PROJECT',MX+30,MY+40,13,'#EAC97F',700);Tx('Interactive Equipment Workspace',MX+30,MY+88,31,'#ffffff',700);Tx('One shared selection system for the 3D walkthrough and the Floating UI.',MX+30,MY+126,17,'#D9F4FF',500);
+  const cards=[['3D Components',String(PROJECT_PRODUCTS.length),'Selectable products loaded from the active GLB scene','#087eaf'],['Equipment Groups',String(new Set(PROJECT_PRODUCTS.map(p=>p.category)).size),'Categories are read from registered components','#0f8b82'],['Current Selection',PROJECT_SELECTION?'1 selected':'None',PROJECT_SELECTION?PROJECT_SELECTION.name:'Select in the 3D room or Component Explorer','#a87922']];
+  const gap=18,cw=(MW-60-gap*2)/3,cy=MY+205;
+  cards.forEach(([title,value,desc,accent],i)=>{const x=MX+30+i*(cw+gap);box(x,cy,cw,152,'#ffffff',14,6);rr(x,cy,cw,152,14);stroke(TH.line,1);Tx(title.toUpperCase(),x+22,cy+30,12,accent,700);Tx(fit(value,cw-44,24,700),x+22,cy+72,24,TH.ink,700);wrap(desc,cw-44,14,500).slice(0,2).forEach((line,j)=>Tx(line,x+22,cy+106+j*19,14,'#475569',500));});
+  const y=MY+390;box(MX+30,y,MW-60,210,'#ffffff',14);rr(MX+30,y,MW-60,210,14);stroke(TH.line,1);Tx('HOW THIS WORKSPACE CONNECTS TO YOUR 3D PROJECT',MX+56,y+38,14,'#087eaf',700);
+  const steps=['Click any registered component directly in the 3D room, or choose it from Component Explorer.','Both methods select the same GLB object and open its existing equipment inspector.','The Floating UI mirrors the selected component name and its English / Arabic description.','Use UI controls to focus the 3D camera on the component or clear the current selection.'];
+  steps.forEach((line,i)=>{g.fillStyle='#087eaf';g.beginPath();g.arc(MX+62,y+78+i*34,5,0,Math.PI*2);g.fill();Tx(fit(line,MW-140,15,500),MX+82,y+84+i*34,15,TH.ink,500);});
+  B(MX+30,MY+MH-72,240,48,'Open Component Explorer →',()=>{UI.app='components';draw();},{bg:'#087eaf',size:16,id:'open-components'});
+  Tx('Component data comes from the active GLB scene; legacy simulated NE data is not used.',MX+MW-32,MY+MH-42,13,'#64748b',500,'right');
+}
+function appComponents() {
+  box(MX,MY,MW,MH,TH.paper,14);appHeader('Component Explorer','Live GLB products','#087eaf');
+  const categories=['All',...new Set(PROJECT_PRODUCTS.map(p=>p.category).filter(Boolean))];let fx=MX+22;
+  categories.slice(0,6).forEach((cat,i)=>{const w=Math.max(90,Math.min(190,cat.length*9+38));B(fx,MY+68,w,36,cat,()=>{PROJECT_CATEGORY=cat;PROJECT_PAGE=0;draw();},{bg:'#ffffff',color:TH.ink,border:'#cbd5e1',sel:PROJECT_CATEGORY===cat,selBg:'#087eaf',size:14,id:'pcat-'+i,r:8,flat:PROJECT_CATEGORY!==cat});fx+=w+8;});
+  const filtered=PROJECT_CATEGORY==='All'?PROJECT_PRODUCTS:PROJECT_PRODUCTS.filter(p=>p.category===PROJECT_CATEGORY),pageSize=9,pages=Math.max(1,Math.ceil(filtered.length/pageSize);PROJECT_PAGE=Math.min(PROJECT_PAGE,pages-1);
+  const pageItems=filtered.slice(PROJECT_PAGE*pageSize,(PROJECT_PAGE+1)*pageSize),lx=MX+22,ly=MY+122,lw=440,rh=60,detailX=MX+484,detailW=MW-506;
+  box(lx,ly,lw,MH-168,'#ffffff',12);rr(lx,ly,lw,MH-168,12);stroke(TH.line,1);Tx('REGISTERED COMPONENTS  ·  '+filtered.length,lx+18,ly+28,12,'#64748b',700);
+  pageItems.forEach((p,i)=>{const y=ly+44+i*rh,active=PROJECT_SELECTION&&PROJECT_SELECTION.id===p.id;if(y+rh>ly+MH-180)return;box(lx+8,y,lw-16,rh-4,active?'#e0f2fe':'#f8fafc',8);Tx(fit(p.name,lw-56,15,700),lx+22,y+23,15,TH.ink,700);Tx(fit(p.category+'  ·  '+p.nodeName,lw-56,12,500),lx+22,y+44,12,'#64748b',500);B(lx+lw-72,y+8,54,42,'Open',()=>sendProjectCommand('select',{id:p.id}),{bg:active?'#075985':'#123e82',size:12,id:'prod-'+p.id,r:7});hit(lx+8,y,lw-92,rh-4,()=>sendProjectCommand('select',{id:p.id}),'product-row-'+p.id);});
+  const py=MY+MH-92;B(lx+16,py,110,34,'← Previous',()=>{PROJECT_PAGE=Math.max(0,PROJECT_PAGE-1);draw();},{bg:'#123e82',size:13,id:'prod-prev',disabled:PROJECT_PAGE===0});Tx('Page '+(PROJECT_PAGE+1)+' / '+pages,lx+220,py+23,13,'#64748b',600,'center');B(lx+306,py,110,34,'Next →',()=>{PROJECT_PAGE=Math.min(pages-1,PROJECT_PAGE+1);draw();},{bg:'#123e82',size:13,id:'prod-next',disabled:PROJECT_PAGE>=pages-1});
+  box(detailX,ly,detailW,MH-168,'#ffffff',12);rr(detailX,ly,detailW,MH-168,12);stroke(TH.line,1);
+  const selected=PROJECT_SELECTION;
+  if(!selected){Tx('COMPONENT DETAILS',detailX+24,ly+34,13,'#087eaf',700);Tx('No component selected',detailX+24,ly+88,25,TH.ink,700);wrap('Choose a component from this list or click the actual 3D model. The same selection and description will appear here.',detailW-48,16,500).forEach((line,j)=>Tx(line,detailX+24,ly+132+j*24,16,'#475569',500));Tx('Waiting for a selection from the 3D walkthrough…',detailX+24,ly+230,14,'#64748b',500);}
+  else {Tx(selected.category.toUpperCase(),detailX+24,ly+32,12,'#087eaf',700);wrap(selected.name,detailW-48,24,700).slice(0,2).forEach((line,j)=>Tx(line,detailX+24,ly+72+j*30,24,TH.ink,700));Tx('GLB node: '+(selected.nodeName||'Registered product'),detailX+24,ly+136,13,'#64748b',500);if(selected.manufacturer)Tx('Manufacturer: '+selected.manufacturer,detailX+24,ly+160,14,'#475569',600);
+    const desc=PROJECT_LANGUAGE==='ar'?(selected.descriptionArabic||'Arabic description is not available for this component yet.'):(selected.descriptionEnglish||selected.description||'Description will appear after the component is selected.');
+    Tx(PROJECT_LANGUAGE==='ar'?'DESCRIPTION · العربية':'DESCRIPTION · ENGLISH',detailX+24,ly+202,12,'#087eaf',700);wrap(desc,detailW-52,16,500).slice(0,8).forEach((line,j)=>Tx(line,detailX+24,ly+236+j*23,16,TH.ink,500));
+    B(detailX+24,ly+MH-222,150,40,'Focus in 3D',()=>sendProjectCommand('focus'),{bg:'#087eaf',size:14,id:'focus-selected'});B(detailX+186,ly+MH-222,150,40,'Clear selection',()=>sendProjectCommand('deselect'),{bg:'#8a3440',size:14,id:'clear-selected'});B(detailX+348,ly+MH-222,150,40,PROJECT_LANGUAGE==='en'?'العربية':'English',()=>{PROJECT_LANGUAGE=PROJECT_LANGUAGE==='en'?'ar':'en';draw();},{bg:'#123e82',size:14,id:'language-toggle'});
+  }
+  Tx('UI selection controls the same selectable GLB product used by direct 3D clicking.',detailX+24,MY+MH-28,13,'#64748b',500);
+}
+function appGuide() {
+  box(MX,MY,MW,MH,TH.paper,14);appHeader('Interaction Guide','Direct 3D + Floating UI','#0f8b82');
+  const cards=[['01','Direct 3D selection','Click a selectable rack, cabinet, subrack or registered component in the 3D room. The existing inspector displays its name and description.'],['02','UI component selection','Open Component Explorer, choose the matching component and press Open. The main 3D walkthrough selects that same GLB object.'],['03','Inspect and focus','Use Focus in 3D to bring the selected object into view. Selection remains shared between the 3D room and Floating UI.'],['04','Descriptions and language','The Floating UI mirrors the English and Arabic descriptions resolved by the main project inspector. Missing translations are identified rather than invented.'],['05','Clear selection','Use Clear selection in the Floating UI or close the main inspector to return to normal 3D navigation.']];
+  cards.forEach(([n,title,desc],i)=>{const x=MX+26,y=MY+78+i*150,w=MW-52;box(x,y,w,128,'#ffffff',12);rr(x,y,w,128,12);stroke(TH.line,1);Tx(n,x+24,y+40,22,'#087eaf',700);Tx(title,x+82,y+38,19,TH.ink,700);wrap(desc,w-130,15,500).slice(0,3).forEach((line,j)=>Tx(line,x+82,y+68+j*20,15,'#475569',500));});
+}
+
+
   box(MX, MY, MW, MH, TH.paper, 14);
   g.save(); rr(MX, MY, MW, 150, 14); g.clip();
   const hero = g.createLinearGradient(MX, MY, MX + MW, MY + 150);
@@ -2365,7 +2458,7 @@ function loop() {
   const params = new URLSearchParams(location.search);
   const embedded = params.get('embed') === '1';
   const requestedApp = params.get('app');
-  const validApps = ['project', 'home', 'brief', 'lct', 'nce', 'cli', 'topo', 'racks'];
+  const validApps = ['project', 'components', 'guide'];
   UI.app = embedded && validApps.includes(requestedApp) ? requestedApp : 'home';
   let view = null; try { view = localStorage.getItem('hciaVRcfg.view'); } catch (e) { }
   if (embedded) document.body.classList.add('hcia-embedded');
