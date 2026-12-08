@@ -30,6 +30,31 @@
 </script>
 </head>
 <body>
+<script>
+(() => {
+  const embedded = new URLSearchParams(location.search).get('embed') === '1';
+  if (!embedded) return;
+  // Apply embedded styling before the module creates the standalone VR control.
+  document.body.classList.add('hcia-embedded');
+  const showBootError = (message) => {
+    let panel = document.getElementById('hcia-boot-error');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'hcia-boot-error';
+      panel.style.cssText = 'position:fixed;inset:12px;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#06183a;color:#fff;border:1px solid #CE4F5A;border-radius:10px;font:600 14px/1.5 Segoe UI,Arial,sans-serif;text-align:left;white-space:pre-wrap;overflow:auto';
+      document.body.appendChild(panel);
+    }
+    panel.textContent = 'HCIA Lab could not initialize.\n' + message;
+  };
+  window.addEventListener('error', (event) => {
+    showBootError(event.message || 'A script error occurred. Check the browser console for details.');
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason;
+    showBootError(reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason || 'An asynchronous initialization error occurred.'));
+  });
+})();
+</script>
 <a id="returnAcademy" href="index.html" aria-label="Return to Optical Transmission website">← Return to Optical Transmission</a>
 <div id="load">MY-COMMUNICATION · Loading the HCIA-Transmission lab…</div>
 <div id="hud"><b>3D room:</b> click to interact · drag to look · wheel to move · type with your keyboard · <b>F1</b> console · <b>F2/F3/F4</b> racks A/B/C · <b>F8</b> lower/raise console · <b>F9</b> 2D desk<br><b>VR:</b> press <b>ENTER VR</b>, point a controller and pull the trigger. Use the on-screen keyboard to type.</div>
@@ -2305,6 +2330,9 @@ function loop() {
   if (!embedded && !view && navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) set2D(false, true); }).catch(() => { });
 }
 LOGO.onReady.push(() => draw());
+// Draw immediately as well: the embedded logo images may have completed
+// loading before the onReady callback was registered.
+draw();
 try { const fav = document.createElement('link'); fav.rel = 'icon'; fav.href = LOGO_EMBLEM_SRC; document.head.appendChild(fav); } catch (e) { }
 renderer.setAnimationLoop(loop);
 window.__sim = { get store() { return store; }, saveNow, goSpec, injectFault, FAULTS, liveResults, set2D, openSlot, taskDiag, get is2D() { return is2D; }, clickId: (id) => { const h = hits.slice().reverse().find(h => h.id === id || (id instanceof RegExp && id.test(h.id))); if (!h) return false; h.fn(); draw(); return true; }, ids: () => hits.map(h => h.id), type: (s) => { for (const ch of s) typeKey(ch); }, typeKey, get M() { return M; }, UI, EXP, CLI, SCN, act, loadScenario, runCheck, runCli, draw, panelClick, png: () => pcan.toDataURL(), panel, camera, THREE, boardById, boardClick, WIN, NE, PF };
