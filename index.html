@@ -2748,11 +2748,38 @@
           if (nested.length > 1) roots = nested;
         }
 
-        roots.forEach((child, idx) => {
+        // Only expose the three requested power/fibre cabinets from the
+        // generic GLB roots. Do not list unrelated imported scene helpers,
+        // furniture, input devices or architectural wrapper objects.
+        const normalizeProjectNode = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        roots.forEach((child) => {
+          const nodeKey = normalizeProjectNode(child.name);
+          let product = null;
+          if (/(^|)(odfcabinet|opticaldistributionframe|odfcabinetopticaldistributionframe)(\d*)$/.test(nodeKey) ||
+              nodeKey.includes('odfcabinet')) {
+            product = {
+              id: 'project-odf-cabinet', name: 'ODF Cabinet (Optical Distribution Frame)',
+              category: 'Optical Fibre Equipment', description: '',
+              manufacturer: 'Optical Transmission Project'
+            };
+          } else if (nodeKey.includes('rectifier')) {
+            product = {
+              id: 'project-rectifier-cabinet', name: 'Rectifier Cabinet (-48 V DC)',
+              category: 'Power Equipment', description: '',
+              manufacturer: 'Optical Transmission Project'
+            };
+          } else if (nodeKey.includes('battery') && (nodeKey.includes('cabinet') || nodeKey.includes('bank') || nodeKey.includes('battery'))) {
+            product = {
+              id: 'project-battery-cabinet', name: 'Battery Cabinet',
+              category: 'Power Equipment', description: '',
+              manufacturer: 'Optical Transmission Project'
+            };
+          }
+          if (!product) return;
+          if (level.products.some((existing) => existing.id === product.id || existing.modelRoot === child)) return;
           this.registerProduct(level, child, {
-            id: `imported-${idx + 1}`, name: child.name || `Component ${idx + 1}`, category: 'Imported Asset',
-            description: 'Imported component mesh with preserved materials.', sku: `GLB-${idx + 1}`,
-            manufacturer: fileName.replace(/\.[^/.]+$/, ''), narration: `This is ${child.name || 'an imported structural asset'}.`
+            ...product, sku: product.id,
+            narration: product.name
           });
           registered++;
         });
@@ -3287,9 +3314,9 @@
         atspanel: 'smatspanel', atspanelboard: 'smatspanel', automatictransferswitch: 'smatspanel', ats: 'smatspanel', ats01: 'smatspanel', ats1: 'smatspanel', 'ats(1)': 'smatspanel', atscomponent: 'smatspanel', atsunit: 'smatspanel', 'لوحةالتحويلالأوتوماتيكي': 'smatspanel',
         acdistributionboard: 'smelectricalbox', 'لوحةالتوزيعالكهربائي': 'smelectricalbox',
         circuitbreakers: 'smbreakers', 'القواطعالكهربائية': 'smbreakers',
-        rectifiersystem: 'smrectifier', 'نظامالمقوم': 'smrectifier',
+        rectifier: 'smrectifier', rectifiercabinet: 'smrectifier', rectifiersystem: 'smrectifier', smrectifier: 'smrectifier', 'نظامالمقوم': 'smrectifier',
         rectifiermodule: 'smrectifiermodule', 'وحدةالتقويم': 'smrectifiermodule',
-        batterybank: 'smbatteries', 'بنكالبطاريات': 'smbatteries',
+        battery: 'smbatteries', batteries: 'smbatteries', batterycabinet: 'smbatteries', batterybank: 'smbatteries', smbatteries: 'smbatteries', 'بنكالبطاريات': 'smbatteries',
         airconditioner: 'smairconditioner', 'مكيفالهواء': 'smairconditioner',
         sectorantenna: 'smantenna', 'الهوائيالقطاعي': 'smantenna',
         remoteradiounit: 'smrru', 'وحدةالراديوبعيدة': 'smrru', tma: 'smtma', towermountedamplifier: 'smtma', towermountedamplifierunit: 'smtma',
