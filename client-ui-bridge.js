@@ -107,6 +107,8 @@
       };
 
       // Do not let the walkthrough re-lock the mouse while the HCIA panel is open.
+      openButton.style.display = (app.currentState === 'explore' || app.currentState === 'inspect') ? 'block' : 'none';
+
       if (app.pointerControls && typeof app.pointerControls.lock === 'function') {
         const originalLock = app.pointerControls.lock.bind(app.pointerControls);
         app.pointerControls.lock = function () {
