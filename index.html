@@ -3654,7 +3654,9 @@
       this.selectedProduct = product;
       // These named WDM subrack entries represent documentation/board plans,
       // not inspectable 3D board models. Hide only their inspector viewport.
-      product._hide3DPreview = /^wdm-(?:ast2|aux|dap|dapxf|opm8|piu|scc|sm-optix|spare|spare-board|tmd20|wsmd9)(?:-|$)/i.test(String(product.id || ''));
+      product._hide3DPreview =
+        /^wdm-(?:ast2|aux|dap|dapxf|opm8|piu|scc|sm-optix|spare|spare-board|tmd20|wsmd9)(?:-|$)/i.test(String(product.id || '')) ||
+        /^rectifier-(?:module|mcb|battery)(?:-|$)/i.test(String(product.id || ''));
       this.selectedInitialSnapshot = isRectifierContainer ? null : this.captureTransformSnapshot(productRoot);
 
       // Capture exact walk state before entering inspection
