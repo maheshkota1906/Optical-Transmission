@@ -137,7 +137,7 @@
           const product=products.find(p=>String(p.id)===String(msg.id));
           if(!product||!product.modelRoot)return;
           if(app.currentState==='welcome'&&typeof app.setAppState==='function')app.setAppState('explore');
-          app.selectObject(product.modelRoot);
+          app.selectObject(product.modelRoot, { source: 'project-ui' });
           if(typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();
           return;
         }
