@@ -2844,18 +2844,30 @@
         { key: 'tmd20', id: 'wdm-tmd20', name: 'TMD20 – 20-Channel Multiplexer/Demultiplexer', category: 'WDM Equipment', description: 'The wavelength multiplexing/demultiplexing board: in the transmit direction it combines up to 20 wavelengths from the service boards onto one fiber, and in the receive direction it separates them and delivers each wavelength to its board. Its capacity matches the reference design requirement to start with 20 channels in a system upgradable to 96 channels without affecting service. Its LC ports are arranged in two columns.' },
         { key: 'wsmd9', id: 'wdm-wsmd9', name: 'WSMD9 – Wavelength Selective Switching MUX/DEMUX', category: 'WDM Equipment', description: 'A ROADM board based on a nine-degree Wavelength Selective Switch (WSS) that can route, add or drop any wavelength to any port or direction electronically through NCE, without manual re-patching. In the photograph it occupies a double-width slot (04–05). It is the foundation of network flexibility and of future expansion towards a CDC architecture where required, as noted in the reference design.' }
       ];
-      const wdmRackNames = new Set(['wdmrackworking', 'wdmcabinetworking', 'wdmcabinetworking']);
+      const wdmRackNames = new Set(['wdmrackworking', 'wdmcabinetworking', 'wdmworkingrack', 'workingwdmrack', 'workingwdmcabinet']);
+      const spareWdmRackNames = new Set(['sparewdmcabinet', 'wdmcabinetspare', 'sparewdmrack']);
       model.traverse((rackNode) => {
-        if (!wdmRackNames.has(compactNodeName(rackNode.name))) return;
-        // Register the working WDM cabinet as a selectable parent product.
-        // Its existing bilingual description is resolved by the wdmcabinetworking key.
+        const rackKey = compactNodeName(rackNode.name);
+        const isWorkingWdmRack = wdmRackNames.has(rackKey);
+        const isSpareWdmRack = spareWdmRackNames.has(rackKey);
+        if (!isWorkingWdmRack && !isSpareWdmRack) return;
+
+        // Register both WDM cabinets as independent selectable parent products.
+        // Their existing bilingual description keys are resolved from the GLB node names.
         if (!registeredRoots.has(rackNode)) {
-          this.registerProduct(level, rackNode, {
+          this.registerProduct(level, rackNode, isSpareWdmRack ? {
+            id: 'wdm-rack-spare', name: 'WDM Cabinet (Spare)', category: 'WDM Equipment',
+            description: 'Spare optical transmission cabinet reserved for standby equipment.', manufacturer: 'Huawei'
+          } : {
             id: 'wdm-rack-working', name: 'WDM Cabinet (Working)', category: 'WDM Equipment',
             description: 'Working optical transmission cabinet.', manufacturer: 'Huawei'
           });
           registeredRoots.add(rackNode);
         }
+
+        // The working rack exposes its named internal equipment as separate targets.
+        // Keep the spare cabinet selectable as one complete rack, matching its standby role.
+        if (isSpareWdmRack) return;
         const meshBearingNodes = new Set();
         rackNode.traverse((node) => {
           if (!node.isMesh) return;
