@@ -858,43 +858,43 @@ function drawEquipmentGlyph(x,y,w,h,kind,accent,active){
 }
 function drawSiteCabinet(cfg){
   const x=cfg.x,y=cfg.y,w=cfg.w,h=cfg.h,active=procedureTokensMatch(cfg.tokens||[]);
-  box(x,y,w,h,'#071827',7,active?8:3);rr(x,y,w,h,7);stroke(active?cfg.accent:'#40627A',active?2.4:1.3);
-  box(x+5,y+5,w-10,23,'#18384F',4);Tx(fit(cfg.title,w-22,10.5,700),x+11,y+21,10.5,'#F1F8FF',700);
+  box(x,y,w,h,'#071827',9,active?10:4);rr(x,y,w,h,9);stroke(active?cfg.accent:'#40627A',active?3:1.6);
+  box(x+6,y+6,w-12,31,'#18384F',5);Tx(fit(cfg.title,w-26,14,700),x+14,y+27,14,'#F1F8FF',700);
   // Front rails, mounting slots and side vents make the rack read as a physical cabinet.
-  g.fillStyle='#637D90';g.fillRect(x+7,y+34,4,h-43);g.fillRect(x+w-11,y+34,4,h-43);
-  for(let n=0;n<6;n++){g.fillStyle='#263F52';g.fillRect(x+13,y+38+n*7,3,3);g.fillRect(x+w-16,y+38+n*7,3,3);}
+  g.fillStyle='#637D90';g.fillRect(x+9,y+44,5,h-56);g.fillRect(x+w-14,y+44,5,h-56);
+  for(let n=0;n<7;n++){g.fillStyle='#263F52';g.fillRect(x+17,y+49+n*9,4,4);g.fillRect(x+w-21,y+49+n*9,4,4);}
 
   hit(x,y,w,h,()=>openProcedureEquipment(cfg.tokens||[]),'site-rack-'+cfg.id);
-  const mods=cfg.modules||[],gap=3,pad=13,rowH=Math.max(17,(h-43-gap*(mods.length-1))/mods.length);
+  const mods=cfg.modules||[],gap=5,pad=18,rowH=Math.max(24,(h-58-gap*(mods.length-1))/mods.length);
   mods.forEach((m,j)=>{
-    const mx=x+pad,my=y+35+j*(rowH+gap),mw=w-pad*2,mh=rowH;
+    const mx=x+pad,my=y+45+j*(rowH+gap),mw=w-pad*2,mh=rowH;
     const hi=procedureTokensMatch(m.tokens||[]);
     if(hi){g.save();g.shadowColor=cfg.accent;g.shadowBlur=8;}
     box(mx,my,mw,mh,hi?'#164B5A':'#102B3E',3);
     rr(mx,my,mw,mh,3);stroke(hi?cfg.accent:'#345369',hi?1.8:.8);
     if(hi){g.restore();}
     g.fillStyle=hi?cfg.accent:'#536F83';g.fillRect(mx+3,my+3,3,mh-6);
-    const fs=mh<22?8.2:mh<26?8.8:9.4;
-    Tx(String(j+1).padStart(2,'0'),mx+9,my+mh*.68,fs-1,'#8AA9BE',700);
-    Tx(fit(m.label,mw-64,fs,700),mx+25,my+mh*.68,fs,hi?'#FFFFFF':'#D2E3EF',700);
-    drawEquipmentGlyph(mx+mw-34,my+3,29,mh-6,m.kind||'board',cfg.accent,hi);
+    const fs=mh<28?10.5:mh<38?12:13.5;
+    Tx(String(j+1).padStart(2,'0'),mx+12,my+mh*.66,fs-1,'#A9C4D7',700);
+    Tx(fit(m.label,mw-82,fs,700),mx+34,my+mh*.66,fs,hi?'#FFFFFF':'#E5F1F8',700);
+    drawEquipmentGlyph(mx+mw-48,my+5,41,mh-10,m.kind||'board',cfg.accent,hi);
     hit(mx,my,mw,mh,()=>openProcedureEquipment(m.tokens||cfg.tokens||[]),'site-module-'+cfg.id+'-'+j);
   });
-  Tx(cfg.baseLabel||'FRONT ELEVATION  ·  SELECT A MODULE',x+w/2,y+h+13,8.5,'#9CB5C7',600,'center');
+  Tx(cfg.baseLabel||'FRONT ELEVATION  ·  SELECT A MODULE',x+w/2,y+h+17,11,'#B7CEDD',700,'center');
 
 }
 function drawRemoteSite(x,y,w,h,active){
   box(x,y,w,h,active?'#12394B':'#0B2336',8,active?7:2);rr(x,y,w,h,8);stroke(active?'#39D9D0':'#44667C',active?2:1.2);
-  Tx('HA / FAR-END SITE',x+w/2,y+21,10,'#F0F7FC',700,'center');
+  Tx('HA / FAR-END SITE',x+w/2,y+27,14,'#F0F7FC',700,'center');
   // A small site building, roofline, entry and rack silhouette.
-  g.save();g.strokeStyle='#74A9C4';g.lineWidth=2;g.beginPath();g.moveTo(x+18,y+78);g.lineTo(x+w/2,y+42);g.lineTo(x+w-18,y+78);g.stroke();
-  box(x+24,y+78,w-48,h-122,'#17384C',3);rr(x+24,y+78,w-48,h-122,3);stroke('#5C8DA8',1);
-  for(let r=0;r<2;r++)for(let c=0;c<3;c++){box(x+35+c*22,y+91+r*22,13,13,'#245A72',2);rr(x+35+c*22,y+91+r*22,13,13,2);stroke('#5B9AB7',.6);}
-  box(x+w/2-16,y+h-59,32,34,'#071B2C',2);rr(x+w/2-16,y+h-59,32,34,2);stroke('#6A9BB2',1);
-  for(let r=0;r<3;r++){g.fillStyle='#4ED7C1';g.fillRect(x+w/2-10,y+h-53+r*8,20,3);}
+  g.save();g.strokeStyle='#74A9C4';g.lineWidth=3;g.beginPath();g.moveTo(x+24,y+94);g.lineTo(x+w/2,y+48);g.lineTo(x+w-24,y+94);g.stroke();
+  box(x+32,y+94,w-64,h-145,'#17384C',4);rr(x+32,y+94,w-64,h-145,4);stroke('#5C8DA8',1.5);
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++){box(x+52+c*34,y+112+r*32,20,20,'#245A72',3);rr(x+52+c*34,y+112+r*32,20,20,3);stroke('#5B9AB7',.8);}
+  box(x+w/2-24,y+h-72,48,42,'#071B2C',3);rr(x+w/2-24,y+h-72,48,42,3);stroke('#6A9BB2',1.5);
+  for(let r=0;r<3;r++){g.fillStyle='#4ED7C1';g.fillRect(x+w/2-15,y+h-64+r*10,30,4);}
   g.restore();
-  Tx('REMOTE OSN / CLIENT',x+w/2,y+h-13,9,'#C2DAE8',700,'center');
-  Tx('Conceptual endpoint',x+w/2,y+h+13,8.5,'#9CB5C7',500,'center');
+  Tx('REMOTE OSN / CLIENT',x+w/2,y+h-16,12,'#E0EDF5',700,'center');
+  Tx('Conceptual endpoint',x+w/2,y+h+17,11,'#B7CEDD',600,'center');
 }
 function drawSiteWire(points,color,label,active,phase,labelX,labelY){
   g.save();g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(points[0][0],points[0][1]);
@@ -910,32 +910,32 @@ function drawSiteWire(points,color,label,active,phase,labelX,labelY){
       pulse=[a[0]+(b[0]-a[0])*ratio,a[1]+(b[1]-a[1])*ratio];travelled+=len;
       if(remain<len)break;
     }
-    g.strokeStyle=color;g.lineWidth=4;g.stroke();
-    g.beginPath();g.fillStyle=color;g.shadowColor=color;g.shadowBlur=12;g.arc(pulse[0],pulse[1],5,0,Math.PI*2);g.fill();g.shadowBlur=0;
+    g.strokeStyle=color;g.lineWidth=5;g.stroke();
+    g.beginPath();g.fillStyle=color;g.shadowColor=color;g.shadowBlur=15;g.arc(pulse[0],pulse[1],7,0,Math.PI*2);g.fill();g.shadowBlur=0;
   }
   const last=points[points.length-1],prev=points[points.length-2],ang=Math.atan2(last[1]-prev[1],last[0]-prev[0]);
   g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(last[0]-8*Math.cos(ang-.5),last[1]-8*Math.sin(ang-.5));g.moveTo(last[0],last[1]);g.lineTo(last[0]-8*Math.cos(ang+.5),last[1]-8*Math.sin(ang+.5));g.strokeStyle=active?color:'#557286';g.lineWidth=2;g.stroke();
-  Tx(label,labelX,labelY,8.5,active?color:'#88A3B6',700);
+  Tx(label,labelX,labelY,11.5,active?color:'#A9C0D0',700);
   g.restore();
 }
 function drawSiteProcedureDiagram(proc){
   const x=MX+14,y=MY+114,w=MW-28,h=MH-254;
   box(x,y,w,h,'#071827',12,7);rr(x,y,w,h,12);stroke('#24536F',1.2);
-  Tx('AQ SITE  ·  OPTICAL TRANSMISSION EQUIPMENT FLOOR PLAN',x+18,y+27,12,'#E8F5FF',700);
-  Tx('2D FRONT ELEVATIONS  ·  SELECT ANY RACK OR MODULE TO INSPECT',x+w-18,y+27,9,'#93B9D0',600,'right');
+  Tx('AQ SITE  ·  OPTICAL TRANSMISSION EQUIPMENT FLOOR PLAN',x+22,y+31,17,'#E8F5FF',700);
+  Tx('2D FRONT ELEVATIONS  ·  SELECT ANY RACK OR MODULE TO INSPECT',x+w-22,y+31,12,'#B5CBD9',600,'right');
   const legY=y+48;
   [['#F3A93B','-48 V DC A/B'],['#34C8F1','DCN MANAGEMENT'],['#42D6A0','OTN / WDM OPTICAL']].forEach((it,j)=>{
-    const lx=x+20+j*185;g.fillStyle=it[0];g.fillRect(lx,legY-7,16,4);Tx(it[1],lx+23,legY,8.5,'#AFC9D9',700);
+    const lx=x+24+j*245;g.fillStyle=it[0];g.fillRect(lx,legY-8,24,6);Tx(it[1],lx+32,legY,12,'#D0E1EB',700);
   });
-  const rectX=x+22,battX=x+151,dcnX=x+296,wdmX=x+476,odfX=x+728,remoteX=x+910;
-  const rackY=y+91,smallH=292,wdmY=y+77,wdmH=306;
-  const rectW=118,battW=118,dcnW=150,wdmW=218,odfW=150,remoteW=216;
+  const rectX=x+22,battX=x+190,dcnX=x+380,wdmX=x+610,odfX=x+940,remoteX=x+1200;
+  const rackY=y+105,smallH=340,wdmY=y+85,wdmH=360;
+  const rectW=150,battW=150,dcnW=190,wdmW=280,odfW=190,remoteW=270;
   const bottom=rackY+smallH;
-  Tx('DC POWER SYSTEM',rectX+118, y+80,9,'#F3B34C',700,'center');
-  Tx('DCN / MANAGEMENT',dcnX+dcnW/2,y+80,9,'#51CFF4',700,'center');
-  Tx('WDM TRANSMISSION',wdmX+wdmW/2,y+66,9,'#62D6B1',700,'center');
-  Tx('OPTICAL DISTRIBUTION',odfX+odfW/2,y+80,9,'#62D6B1',700,'center');
-  Tx('REMOTE / HA SITE',remoteX+remoteW/2,y+80,9,'#88BFE0',700,'center');
+  Tx('DC POWER SYSTEM',rectX+rectW/2,y+91,13,'#F3B34C',700,'center');
+  Tx('DCN / MANAGEMENT',dcnX+dcnW/2,y+91,13,'#51CFF4',700,'center');
+  Tx('WDM TRANSMISSION',wdmX+wdmW/2,y+72,13,'#62D6B1',700,'center');
+  Tx('OPTICAL DISTRIBUTION',odfX+odfW/2,y+91,13,'#62D6B1',700,'center');
+  Tx('REMOTE / HA SITE',remoteX+remoteW/2,y+125,13,'#88BFE0',700,'center');
   const routeSet={
     readiness:['powerA','powerB','management','optical'],
     power:['powerA','powerB'],
@@ -948,7 +948,7 @@ function drawSiteProcedureDiagram(proc){
   };
   const activeRoutes=routeSet[proc.id]||['management','optical'];
   const phase=(performance.now()%2400)/2400; // Animate signal flow continuously without advancing the student's selected step.
-  const powerLaneA=y+426,powerLaneB=y+447,managementLane=y+468,opticalLane=y+489,remoteLane=y+510;
+  const powerLaneA=y+485,powerLaneB=y+510,managementLane=y+535,opticalLane=y+560,remoteLane=y+585;
   const active=(name)=>activeRoutes.includes(name);
   drawSiteWire([[rectX+rectW/2,bottom],[rectX+rectW/2,powerLaneA],[wdmX+28,powerLaneA],[wdmX+28,wdmY+wdmH]],'#F3A93B','DC FEED A',active('powerA'),phase,rectX+34,powerLaneA-5);
   drawSiteWire([[battX+battW/2,bottom],[battX+battW/2,powerLaneB],[wdmX+48,powerLaneB],[wdmX+48,wdmY+wdmH]],'#F3A93B','DC FEED B',active('powerB'),phase,battX+31,powerLaneB-5);
@@ -993,10 +993,10 @@ function drawSiteProcedureDiagram(proc){
     {label:'FIBRE LABEL / ROUTE',tokens:['odf'],kind:'board'}
   ]});
   const remoteActive=procedureTokensMatch(['remote','client','optical','odf','osn9800']);
-  drawRemoteSite(remoteX,y+132,remoteW,230,remoteActive);
+  drawRemoteSite(remoteX,y+160,remoteW,270,remoteActive);
   const step=proc.steps[PROCEDURE_STEP],stepName=step?step[0]:'';
-  Tx('CURRENT OPERATION  ·  '+fit(stepName,340,9.5,700),x+18,y+h-20,9.5,'#E3F3FC',700);
-  Tx('CLICKABLE 2D RACKS + COMPONENTS  ·  ANIMATED POWER, MANAGEMENT AND OPTICAL PATHS',x+w-18,y+h-20,8.5,'#9FBCCD',600,'right');
+  Tx('CURRENT OPERATION  ·  '+fit(stepName,500,12,700),x+22,y+h-18,12,'#E3F3FC',700);
+  Tx('CLICKABLE 2D RACKS + COMPONENTS  ·  ANIMATED POWER, MANAGEMENT AND OPTICAL PATHS',x+w-22,y+h-18,11,'#B5CBD9',600,'right');
 }
 function appProcedures(){
   appHeader('Site Working Procedures','2D equipment layout and animated end-to-end operation','#0F8B82');
@@ -1005,23 +1005,23 @@ function appProcedures(){
   const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX],step=proc.steps[PROCEDURE_STEP];
   const tabX=MX+14,tabY=MY+65,tabW=(MW-28-35)/8,tabH=38;
   const shortNames=['01  SITE READINESS','02  DC POWER','03  ODF FIBRE','04  OSN SETUP','05  DCN PATH','06  OTN / WDM','07  TESTING','08  ALARMS'];
-  shortNames.forEach((name,i)=>B(tabX+i*(tabW+5),tabY,tabW,tabH,name,()=>changeProcedure(i),{bg:i===PROCEDURE_INDEX?'#0F766E':'#153A59',sel:i===PROCEDURE_INDEX,selBg:'#0F766E',size:10.5,id:'site-procedure-tab-'+i,r:7}));
+  shortNames.forEach((name,i)=>B(tabX+i*(tabW+5),tabY,tabW,tabH,name,()=>changeProcedure(i),{bg:i===PROCEDURE_INDEX?'#0F766E':'#153A59',sel:i===PROCEDURE_INDEX,selBg:'#0F766E',size:13,id:'site-procedure-tab-'+i,r:8}));
   drawSiteProcedureDiagram(proc);
   const fx=MX+14,fy=MY+MH-128,fw=MW-28,fh=116;
   box(fx,fy,fw,fh,'#F4F9FC',10,5);rr(fx,fy,fw,fh,10);stroke('#B7D0DE',1);
   box(fx+12,fy+11,4,fh-22,proc.accent,2);
   const textX=fx+28,textW=548,doneCount=proc.steps.filter((_,i)=>PROCEDURE_COMPLETED.has(proc.id+':'+i)).length;
-  Tx(proc.title.toUpperCase()+'   ·   STEP '+String(PROCEDURE_STEP+1).padStart(2,'0')+' / '+proc.steps.length,textX,fy+27,10,proc.accent,700);
-  Tx(fit(step[0],textW,16,700),textX,fy+51,16,'#102D43',700);
-  wrap(step[1],textW,11.2,500).slice(0,2).forEach((line,j)=>Tx(line,textX,fy+70+j*15,11.2,'#395367',500));
-  Tx('SAFETY: '+fit(proc.safety, textW-48,8.5,500),textX,fy+104,8.5,'#8A5D17',600);
+  Tx(proc.title.toUpperCase()+'   ·   STEP '+String(PROCEDURE_STEP+1).padStart(2,'0')+' / '+proc.steps.length,textX,fy+27,12,proc.accent,700);
+  Tx(fit(step[0],textW,19,700),textX,fy+53,19,'#102D43',700);
+  wrap(step[1],textW,13.2,500).slice(0,2).forEach((line,j)=>Tx(line,textX,fy+76+j*17,13.2,'#395367',500));
+  Tx('SAFETY: '+fit(proc.safety, textW-48,10.5,600),textX,fy+105,10.5,'#8A5D17',600);
   const cx=fx+590,cy=fy+22,gap=6;
   const target=findProcedureProduct(step[2]||[]);
-  B(cx,cy,72,32,'← PREV',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:10,id:'site-procedure-prev',disabled:PROCEDURE_STEP===0,r:6});
-  B(cx+78,cy,86,32,'NEXT →',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:10,id:'site-procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1,r:6});
+  B(cx,cy,72,36,'← PREV',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.max(0,PROCEDURE_STEP-1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:12,id:'site-procedure-prev',disabled:PROCEDURE_STEP===0,r:7});
+  B(cx+78,cy,86,36,'NEXT →',()=>{PROCEDURE_PLAYING=false;PROCEDURE_STEP=Math.min(proc.steps.length-1,PROCEDURE_STEP+1);PROCEDURE_PROGRESS=PROCEDURE_STEP/Math.max(1,proc.steps.length-1);draw();},{bg:'#24445B',size:12,id:'site-procedure-next',disabled:PROCEDURE_STEP>=proc.steps.length-1,r:7});
   const complete=PROCEDURE_COMPLETED.has(proc.id+':'+PROCEDURE_STEP);
-  B(cx+172,cy,112,32,complete?'✓ DONE':'MARK DONE',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#B77720',size:10,id:'site-procedure-complete',r:6});
-  B(cx+290,cy,fw-(cx-fx)-290,32,target?'VIEW 3D COMPONENT':'NO 3D MODEL LOADED',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#D9E4EA',color:target?'#FFFFFF':'#64748B',disabled:!target,size:9.5,id:'site-procedure-view3d',r:6});
+  B(cx+172,cy,112,36,complete?'✓ DONE':'MARK DONE',()=>{if(complete)PROCEDURE_COMPLETED.delete(proc.id+':'+PROCEDURE_STEP);else PROCEDURE_COMPLETED.add(proc.id+':'+PROCEDURE_STEP);draw();},{bg:complete?'#15803D':'#B77720',size:12,id:'site-procedure-complete',r:7});
+  B(cx+290,cy,fw-(cx-fx)-290,36,target?'VIEW 3D COMPONENT':'NO 3D MODEL LOADED',()=>{if(target)openProcedureEquipment(step[2]);},{bg:target?'#087EAF':'#D9E4EA',color:target?'#FFFFFF':'#64748B',disabled:!target,size:11.5,id:'site-procedure-view3d',r:7});
   const barX=cx,barY=fy+68,barW=fw-(cx-fx)-20;
   box(barX,barY,barW,5,'#D9E4EA',3);box(barX,barY,barW*Math.max(0,Math.min(1,PROCEDURE_PROGRESS)),5,proc.accent,3);
   Tx('MANUAL STEP-BY-STEP  ·  '+doneCount+' / '+proc.steps.length+' STEPS MARKED COMPLETE',barX,barY+23,9,'#607789',600);
