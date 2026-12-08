@@ -2786,6 +2786,40 @@
         });
       }
 
+      // Register the rectifier's internal components as separate selectable products.
+      // All four SM_MCB instances share one circuit-breaker description.
+      const rectifierChildSpecs = [
+        { match: /^smmcb\\d*$/, id: 'rectifier-mcb', name: 'Circuit Breaker', category: 'Power Equipment', description: 'Protects an individual DC distribution circuit and allows it to be safely isolated for maintenance.' },
+        { match: /^smrectifiermodules?$/, id: 'rectifier-module', name: 'Rectifier Module', category: 'Power Equipment', description: 'Hot-swappable AC to DC converter module.' },
+        { match: /^smbattery\\d*$/, id: 'rectifier-battery', name: 'Huawei Lithium Battery', category: 'Power Equipment', description: 'Backup battery providing uninterrupted DC power during an AC outage.' }
+      ];
+      const rectifierRoots = [];
+      model.traverse((node) => {
+        if (/^SM_Rectifier$/i.test(String(node.name || '').trim())) rectifierRoots.push(node);
+      });
+      rectifierRoots.forEach((rectifierRoot) => {
+        const meshBearingNodes = new Set();
+        rectifierRoot.traverse((node) => {
+          if (!node.isMesh) return;
+          for (let parent = node; parent && parent !== rectifierRoot; parent = parent.parent) meshBearingNodes.add(parent);
+        });
+        rectifierRoot.traverse((node) => {
+          if (node === rectifierRoot || !meshBearingNodes.has(node) || registeredRoots.has(node)) return;
+          const nodeKey = compactNodeName(node.name);
+          const spec = rectifierChildSpecs.find((item) => item.match.test(nodeKey));
+          if (!spec) return;
+          const instanceNumber = nodeKey.match(/\\d+$/)?.[0] || '';
+          this.registerProduct(level, node, {
+            id: spec.id + (instanceNumber ? '-' + instanceNumber : '-' + registeredRoots.size),
+            name: spec.name + (spec.id === 'rectifier-mcb' ? ' ' + (instanceNumber || '01') : instanceNumber ? ' ' + instanceNumber : ''),
+            category: spec.category,
+            description: spec.description,
+            manufacturer: spec.id === 'rectifier-battery' ? 'Huawei' : 'Telecom Power System'
+          });
+          registeredRoots.add(node);
+        });
+      });
+
       // Register the three DCN devices as independent inspection targets.
       // Existing product registrations remain unchanged.
       const dcnChildSpecs = [
@@ -3352,6 +3386,13 @@
         cblground: 'ينقل تيار العطل والصواعق إلى الأرض بأمان. الكابل المخطط بالأخضر والأصفر، وهو الوحيد المخطط في الموقع. يرتبط كل جهاز بأقرب قضيب تأريض، ويرتبط كل قضيب نزولاً بحلقة تأريض مدفونة، وتنتهي الحلقة بأقطاب أرضية. ويسري التيار دائماً نحو الأسفل، فلا يوجد مسار جانبي بين القضبان. السلامة: وصّل التأريض أولاً وافصله أخيراً، في كل جهاز، دون استثناء.',
         cblfuel: 'زوج أنابيب ينقل الديزل بين الخزان والمولد. أنبوبان لا أنبوب واحد. يغذي خط التغذية الديزل من الخزان الرئيسي إلى المولد، ويُرجع خط العودة الفائض الذي لم تحرقه البخاخات، وهو أسخن مما خرج. ويجب أن يبقى أنبوب التنفيس على الخزان مفتوحاً، وإلا انهار الخزان عند التفريغ أو انفجر عند التعبئة. السلامة: مادة قابلة للاشتعال. يُمنع العمل الساخن قرب الخطوط، وافحص التسرب عند كل وصلة.'
       };
+      // Rectifier child components: shared breaker text for all four SM_MCB instances.
+      englishDescriptions.smmcb = englishDescriptions.smbreakers;
+      descriptions.smmcb = descriptions.smbreakers;
+      englishDescriptions.smrectifiermodules = englishDescriptions.smrectifiermodule;
+      descriptions.smrectifiermodules = descriptions.smrectifiermodule;
+      englishDescriptions.smbattery = "Huawei lithium batteries provide backup power for telecom sites during AC power outages. They store electrical energy and supply DC power to telecom equipment, ensuring continuous network operation. An integrated Battery Management System (BMS) monitors voltage, current, temperature and battery health to ensure safe and reliable operation.";
+      descriptions.smbattery = "تُستخدم بطاريات الليثيوم من هواوي لتوفير الطاقة الاحتياطية لمواقع الاتصالات عند انقطاع مصدر الكهرباء الرئيسي (AC). تخزّن الطاقة الكهربائية وتزوّد معدات الاتصالات بالتيار المستمر (DC)، مما يضمن استمرار تشغيل الشبكة. ويراقب نظام إدارة البطارية المتكامل (BMS) الجهد والتيار ودرجة الحرارة وحالة البطارية لضمان التشغيل الآمن والموثوق.";
       // Smoke detectors: one shared description for SmokeDetector_01, _02, _03 and all sibling instances.
       englishDescriptions.smokedetector = "Part of the room's fire detection and alarm system, mounted on the ceiling to sense smoke particles in the earliest stages of combustion. It normally reports to the fire alarm panel and, in telecom rooms, is commonly linked to a clean-agent gas suppression system suited to electronic equipment, protecting the equipment and service continuity without water damage.";
       descriptions.smokedetector = "جزء من منظومة الإنذار والكشف المبكر عن الحريق في الصالة، يُركّب في السقف ويستشعر جزيئات الدخان في المراحل الأولى للاحتراق. ويرتبط عادةً بلوحة إنذار الحريق، وفي صالات الاتصالات غالباً ما يكون متصلاً بنظام إطفاء بالغاز النظيف المناسب للمعدات الإلكترونية، وذلك لحماية المعدات واستمرارية الخدمة دون إتلافها بالماء.";
@@ -3407,6 +3448,7 @@
         circuitbreakers: 'smbreakers', 'القواطعالكهربائية': 'smbreakers',
         rectifier: 'smrectifier', rectifiercabinet: 'smrectifier', rectifiersystem: 'smrectifier', smrectifier: 'smrectifier', smrectifiercabinet: 'smrectifier', 'نظامالمقوم': 'smrectifier',
         rectifiermodule: 'smrectifiermodule', 'وحدةالتقويم': 'smrectifiermodule',
+        smrectifiermodules: 'smrectifiermodule', smmcb: 'smbreakers', smbattery: 'smbatteries',
         battery: 'smbatteries', batteries: 'smbatteries', batterycabinet: 'smbatteries', batterybank: 'smbatteries', smbatteries: 'smbatteries', smbatteriescabinet: 'smbatteries', 'بنكالبطاريات': 'smbatteries',
         airconditioner: 'smairconditioner', 'مكيفالهواء': 'smairconditioner',
         sectorantenna: 'smantenna', 'الهوائيالقطاعي': 'smantenna',
