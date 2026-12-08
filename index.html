@@ -2379,18 +2379,44 @@
       const base = new URL(cfgUrl, location.href);
       cfg._base = base.href;
       const glbUrl = new URL(cfg.glb, base).href;
-      const res = await fetch(glbUrl);
-      if (!res.ok) throw new Error(`Could not load ${cfg.glb} (${res.status})`);
-      const total = +res.headers.get('content-length') || 0;
-      const bar = document.getElementById('loading-bar'), wrap = document.getElementById('loading-bar-wrap');
-      let buf;
-      if (res.body && total) {
-        wrap.classList.remove('hidden');
-        const rd = res.body.getReader(), parts = []; let got = 0;
-        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; this.welcomeProgress(got / total); bar.style.width = Math.min(100, got / total * 100) + '%'; }
-        const u = new Uint8Array(got); let o = 0; parts.forEach((p) => { u.set(p, o); o += p.length; }); buf = u.buffer;
-      } else buf = await res.arrayBuffer();
-      wrap.classList.add('hidden');
+      // Bound stalled CDN/network requests so the welcome screen cannot remain
+      // disabled forever. The timer covers both response headers and body download.
+      const controller = new AbortController();
+      const requestTimeout = setTimeout(() => controller.abort(), 120000);
+      let res, buf;
+      try {
+        res = await fetch(glbUrl, { signal: controller.signal });
+        if (!res.ok) throw new Error(`Could not load ${cfg.glb} (${res.status})`);
+        const total = +res.headers.get('content-length') || 0;
+        const bar = document.getElementById('loading-bar'), wrap = document.getElementById('loading-bar-wrap');
+        if (res.body) {
+          wrap.classList.remove('hidden');
+          const rd = res.body.getReader(), parts = []; let got = 0;
+          for (;;) {
+            const { done, value } = await rd.read();
+            if (done) break;
+            parts.push(value); got += value.length;
+            if (total) {
+              this.welcomeProgress(got / total);
+              bar.style.width = Math.min(100, got / total * 100) + '%';
+            } else {
+              const subtitle = document.getElementById('loading-subtitle');
+              if (subtitle) subtitle.textContent = 'Downloading 3D scene… ' + (got / 1048576).toFixed(1) + ' MB received';
+            }
+          }
+          const u = new Uint8Array(got); let o = 0;
+          parts.forEach((p) => { u.set(p, o); o += p.length; });
+          buf = u.buffer;
+        } else {
+          buf = await res.arrayBuffer();
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error('The 3D scene download timed out after 120 seconds. Please refresh and try again.');
+        throw err;
+      } finally {
+        clearTimeout(requestTimeout);
+      }
+      document.getElementById('loading-bar-wrap').classList.add('hidden');
       await this.parseAndSetup(buf, new URL('.', glbUrl).href, cfg, String(cfg.glb).split('/').pop());
     }
 
