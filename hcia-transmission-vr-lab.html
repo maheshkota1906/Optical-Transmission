@@ -1197,7 +1197,7 @@ function draw() {
   topBar(); if (!document.body.classList.contains('hcia-embedded')) sidebar();
   g.save(); rr(MX, MY, MW, MH, 12); g.clip();
   const embeddedMode = document.body.classList.contains('hcia-embedded');
-  const appViews = embeddedMode ? { components: appComponents, procedures: appProcedures } : { project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks };
+  const appViews = embeddedMode ? { components: appComponents, procedures: appProcedures, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks } : { project: appProject, home: appHome, brief: appBrief, lct: appLct, nce: appNce, cli: appCli, topo: appTopo, racks: appRacks };
   const activeView = appViews[UI.app] || (embeddedMode ? appComponents : appHome);
   if (embeddedMode && !appViews[UI.app]) UI.app = 'components';
   activeView();
@@ -1222,8 +1222,14 @@ function topBar() {
   g.fillStyle = '#ffffff'; rr(14, 10, 50, 52, 12); g.fill();
   if (LOGO.ready) drawLogo(g, 'em', 17, 12, 44, 48); else Tx('λ', 39, 46, 28, '#0A2A5E', 700, 'center');
   Tx(document.body.classList.contains('hcia-embedded') ? 'Optical Transmission' : 'HCIA-Transmission', 74, 35, 20, '#ffffff', 700); Tx(document.body.classList.contains('hcia-embedded') ? 'PROJECT INTERACTIVE WORKSPACE' : 'MY-COMMUNICATION LAB', 74, 56, 12, '#EAC97F', 700);
-  const apps = document.body.classList.contains('hcia-embedded') ? [['components', 'Components'], ['procedures', 'Procedures']] : [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
-  const embeddedNav = document.body.classList.contains('hcia-embedded'), aw = embeddedNav ? 150 : 108, step = embeddedNav ? 160 : 112;
+  const embeddedNav = document.body.classList.contains('hcia-embedded');
+  const inHciaModule = embeddedNav && !['components','procedures'].includes(UI.app);
+  const apps = embeddedNav
+    ? (inHciaModule
+      ? [['components','Components'],['procedures','Procedures'],['home','HCIA Transmission'],['brief','Brief'],['lct','Web LCT'],['nce','NCE-T'],['cli','CLI'],['topo','Topology'],['racks','Racks']]
+      : [['components','Components'],['procedures','Procedures'],['home','HCIA Transmission']])
+    : [['project', 'Project'], ['home', 'Home'], ['brief', 'Training'], ['lct', 'Web LCT'], ['nce', 'NCE-T'], ['cli', 'CLI'], ['topo', 'Topology'], ['racks', 'Equipment']];
+  const aw = embeddedNav ? (inHciaModule ? 94 : 150) : 108, step = embeddedNav ? (inHciaModule ? 99 : 160) : 112;
   const ax = embeddedNav ? Math.round((PW - (apps.length * step - (step - aw))) / 2) : 300;
   box(ax - 5, 12, apps.length * step + 6, 48, 'rgba(255,255,255,0.05)', 14); rr(ax - 5, 12, apps.length * step + 6, 48, 14); stroke('rgba(255,255,255,0.08)', 1);
   let x = ax; for (const [k, l] of apps) { const on = UI.app === k; B(x, 17, aw, 38, l, () => { UI.app = k; UI.focus = null; UI.menu = null; draw(); }, { sel: on, selBg: TH[k], bg: '#0A2A5E', id: 'app' + k, size: 16, flat: !on, r: 10, color: on ? '#fff' : '#a5b4c8' }); x += step; }
