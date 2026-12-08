@@ -2756,7 +2756,7 @@
           const nodeKey = normalizeProjectNode(child.name);
           let product = null;
           if (/(^|)(odfcabinet|opticaldistributionframe|odfcabinetopticaldistributionframe)(\d*)$/.test(nodeKey) ||
-              nodeKey.includes('odfcabinet')) {
+              nodeKey.includes('odf')) {
             product = {
               id: 'project-odf-cabinet', name: 'ODF Cabinet (Optical Distribution Frame)',
               category: 'Optical Fibre Equipment', description: '',
@@ -3287,7 +3287,7 @@
         server: 'dcnserver', ciscoserver: 'dcnserver', ciscoucsc240rackserver: 'dcnserver',
         router: 'dcnrouter', ciscorouter: 'dcnrouter', ciscocatalyst8300seriesedgerouter: 'dcnrouter',
         dcnrack42u: 'dcnrack42u',
-        odfcabinet: 'odfcabinet', odfcabinetopticaldistributionframe: 'odfcabinet', opticaldistributionframe: 'odfcabinet',
+        odf: 'odfcabinet', odfcabinet: 'odfcabinet', odfcabinetopticaldistributionframe: 'odfcabinet', opticaldistributionframe: 'odfcabinet',
         sparewdmcabinet: 'sparewdmcabinet', wdmcabinetspare: 'sparewdmcabinet', sparewdmrack: 'sparewdmcabinet',
         odfcabinetopticaldistributionframe: 'odfcabinet', opticaldistributioncabinet: 'odfcabinet',
         spareosn9800m12subrack: 'spareosn9800m12subrack',
@@ -3314,9 +3314,9 @@
         atspanel: 'smatspanel', atspanelboard: 'smatspanel', automatictransferswitch: 'smatspanel', ats: 'smatspanel', ats01: 'smatspanel', ats1: 'smatspanel', 'ats(1)': 'smatspanel', atscomponent: 'smatspanel', atsunit: 'smatspanel', 'لوحةالتحويلالأوتوماتيكي': 'smatspanel',
         acdistributionboard: 'smelectricalbox', 'لوحةالتوزيعالكهربائي': 'smelectricalbox',
         circuitbreakers: 'smbreakers', 'القواطعالكهربائية': 'smbreakers',
-        rectifier: 'smrectifier', rectifiercabinet: 'smrectifier', rectifiersystem: 'smrectifier', smrectifier: 'smrectifier', 'نظامالمقوم': 'smrectifier',
+        rectifier: 'smrectifier', rectifiercabinet: 'smrectifier', rectifiersystem: 'smrectifier', smrectifier: 'smrectifier', smrectifiercabinet: 'smrectifier', 'نظامالمقوم': 'smrectifier',
         rectifiermodule: 'smrectifiermodule', 'وحدةالتقويم': 'smrectifiermodule',
-        battery: 'smbatteries', batteries: 'smbatteries', batterycabinet: 'smbatteries', batterybank: 'smbatteries', smbatteries: 'smbatteries', 'بنكالبطاريات': 'smbatteries',
+        battery: 'smbatteries', batteries: 'smbatteries', batterycabinet: 'smbatteries', batterybank: 'smbatteries', smbatteries: 'smbatteries', smbatteriescabinet: 'smbatteries', 'بنكالبطاريات': 'smbatteries',
         airconditioner: 'smairconditioner', 'مكيفالهواء': 'smairconditioner',
         sectorantenna: 'smantenna', 'الهوائيالقطاعي': 'smantenna',
         remoteradiounit: 'smrru', 'وحدةالراديوبعيدة': 'smrru', tma: 'smtma', towermountedamplifier: 'smtma', towermountedamplifierunit: 'smtma',
