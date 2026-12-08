@@ -20,11 +20,13 @@
       panel.id = 'hcia-floating-panel';
       panel.setAttribute('aria-label', 'Optical Transmission project controls');
       panel.style.cssText = [
-        'position:fixed', 'right:clamp(12px,2vw,30px)', 'top:50%',
-        'transform:translateY(-50%)', 'width:min(1080px,88vw)',
-        'height:min(720px,82vh)', 'min-width:min(320px,94vw)',
-        'min-height:min(320px,70vh)', 'display:none', 'flex-direction:column',
-        'overflow:hidden', 'z-index:120', 'border:1px solid rgba(75,190,235,.72)',
+        // Camera-facing screen-space panel: it stays centred in the player's
+        // view instead of sitting in a corner of the browser window.
+        'position:fixed', 'left:50%', 'top:50%',
+        'transform:translate(-50%,-50%)', 'width:min(1100px,90vw)',
+        'height:min(760px,86vh)', 'min-width:min(320px,92vw)',
+        'min-height:min(320px,72vh)', 'display:none', 'flex-direction:column',
+        'overflow:hidden', 'z-index:120', 'border:1px solid rgba(75,190,235,.82)',
         'border-radius:14px', 'background:#06183a',
         'box-shadow:0 18px 60px rgba(0,0,0,.58)'
       ].join(';');
@@ -48,35 +50,34 @@
       panel.append(bar, iframe);
       document.body.appendChild(panel);
 
-      const toggle = document.createElement('button');
-      toggle.id = 'hcia-floating-toggle';
-      toggle.type = 'button';
-      toggle.textContent = 'Show Project UI';
-      toggle.hidden = true;
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.style.cssText = 'position:fixed;right:18px;top:112px;z-index:121;padding:10px 15px;border:1px solid rgba(92,205,245,.65);border-radius:10px;background:rgba(5,28,55,.96);color:#eafaff;font:700 12px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32)';
-      document.body.appendChild(toggle);
-
       let isOpen = false;
       function setOpen(open) {
         isOpen = !!open;
         panel.style.display = isOpen ? 'flex' : 'none';
-        toggle.textContent = isOpen ? 'Hide Project UI' : 'Show Project UI';
-        toggle.setAttribute('aria-expanded', String(isOpen));
+        panel.setAttribute('aria-hidden', String(!isOpen));
         if (isOpen && app.pointerControls && app.pointerControls.isLocked) {
           app.pointerControls.unlock();
         }
       }
 
-      toggle.addEventListener('click', () => setOpen(!isOpen));
       close.addEventListener('click', () => setOpen(false));
+
+      // Press U during the walkthrough to bring the project workspace directly
+      // in front of the player's view. No corner "Show Project UI" button.
+      const onProjectUiKey = (event) => {
+        if (event.code !== 'KeyU' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+        const target = event.target;
+        if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+        if (app.currentState !== 'explore') return;
+        event.preventDefault();
+        setOpen(!isOpen);
+      };
+      window.addEventListener('keydown', onProjectUiKey);
 
       const originalSetAppState = app.setAppState.bind(app);
       app.setAppState = function (nextState) {
         const result = originalSetAppState.apply(app, arguments);
-        const exploring = nextState === 'explore';
-        toggle.hidden = !exploring;
-        if (!exploring) setOpen(false);
+        if (nextState !== 'explore') setOpen(false);
         return result;
       };
 
@@ -93,7 +94,7 @@
       window.__hciaFloatingUI = {
         get visible() { return isOpen; },
         get connected() { return iframe.contentDocument?.readyState === 'complete'; },
-        show: () => { toggle.hidden = false; setOpen(true); },
+        show: () => setOpen(true),
         hide: () => setOpen(false),
         toggle: () => setOpen(!isOpen),
         iframe
@@ -148,7 +149,7 @@
           console.warn('[HCIA UI] Could not apply embedded-page cleanup:', error);
         }
       });
-      console.info('[HCIA UI] Native floating client panel initialized.');
+      console.info('[HCIA UI] Camera-facing project panel initialized. Press U to open or close.');
     };
 
     waitForApp();
