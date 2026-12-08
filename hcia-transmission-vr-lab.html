@@ -862,6 +862,7 @@ function drawSiteCabinet(cfg){
   g.fillStyle='#637D90';g.fillRect(x+7,y+34,4,h-43);g.fillRect(x+w-11,y+34,4,h-43);
   for(let n=0;n<6;n++){g.fillStyle='#263F52';g.fillRect(x+13,y+38+n*7,3,3);g.fillRect(x+w-16,y+38+n*7,3,3);}
 
+  hit(x,y,w,h,()=>openProcedureEquipment(cfg.tokens||[]),'site-rack-'+cfg.id);
   const mods=cfg.modules||[],gap=3,pad=13,rowH=Math.max(17,(h-43-gap*(mods.length-1))/mods.length);
   mods.forEach((m,j)=>{
     const mx=x+pad,my=y+35+j*(rowH+gap),mw=w-pad*2,mh=rowH;
@@ -878,7 +879,7 @@ function drawSiteCabinet(cfg){
     hit(mx,my,mw,mh,()=>openProcedureEquipment(m.tokens||cfg.tokens||[]),'site-module-'+cfg.id+'-'+j);
   });
   Tx(cfg.baseLabel||'FRONT ELEVATION  ·  SELECT A MODULE',x+w/2,y+h+13,8.5,'#9CB5C7',600,'center');
-  hit(x,y,w,h,()=>openProcedureEquipment(cfg.tokens||[]),'site-rack-'+cfg.id);
+
 }
 function drawRemoteSite(x,y,w,h,active){
   box(x,y,w,h,active?'#12394B':'#0B2336',8,active?7:2);rr(x,y,w,h,8);stroke(active?'#39D9D0':'#44667C',active?2:1.2);
