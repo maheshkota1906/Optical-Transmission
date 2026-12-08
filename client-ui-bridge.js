@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const EMBED_URL = 'hcia-transmission-vr-lab.html?embed=1&app=project&rev=4';
+  const EMBED_URL = 'hcia-transmission-vr-lab.html?embed=1&app=project&rev=5';
 
   function boot() {
     let tries = 0;
