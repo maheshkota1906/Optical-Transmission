@@ -4285,10 +4285,17 @@
         it = lv.interactives.find((x) => x.kind === 'hinge' && x.productDoorRoot === root) || null;
       }
 
-      // Otherwise allow E directly under the crosshair.
+      // Allow E directly under the crosshair for both architectural and equipment doors.
       if (!it && this.currentState === AppState.EXPLORE) {
         const hovered = this.pickInteractive(0, 0);
-        if (hovered && hovered.kind === 'hinge' && hovered.productDoorRoot) it = hovered;
+        if (hovered && hovered.kind === 'hinge') it = hovered;
+      }
+
+      // If the rectifier product is selected, its SM_Door can be toggled without
+      // requiring the crosshair to land precisely on the narrow door leaf.
+      if (!it && this.selectedProduct && this.selectedProduct.modelRoot) {
+        const selectedRoot = this.selectedProduct.modelRoot;
+        it = lv.interactives.find((x) => x.kind === 'hinge' && x.rectifierRoot === selectedRoot) || null;
       }
 
       // Product_Door is intentionally NOT a selectable product. If the
@@ -4463,6 +4470,56 @@
           hinge: hinge.name,
           leaf: door.name,
           direction: 'clockwise 120° outward'
+        });
+      });
+
+      // 2b) SM_Rectifier access door: rotate the authored SM_Door pivot
+      // anticlockwise by 100 degrees around its local vertical axis.
+      // The GLB object origin is used as the hinge pivot, preserving the authored pose.
+      const rectifierRoots = [];
+      root.traverse((o) => {
+        if (/^SM_Rectifier$/i.test(o.name)) rectifierRoots.push(o);
+      });
+      rectifierRoots.forEach((rectifier) => {
+        let door = null;
+        rectifier.traverse((o) => {
+          if (!door && /^SM_Door$/i.test(o.name)) door = o;
+        });
+        if (!door) {
+          console.warn('[SM_Rectifier] SM_Door was not found under SM_Rectifier.');
+          return;
+        }
+
+        // If the model contains an explicit pivot below SM_Door, animate that;
+        // otherwise SM_Door's authored origin is the pivot.
+        let pivot = door;
+        door.traverse((o) => {
+          if (pivot === door && o !== door && /^(?:PIVOT|SM_Door_Pivot)$/i.test(o.name)) pivot = o;
+        });
+        pivot.updateMatrixWorld(true);
+        const closedQuat = pivot.quaternion.clone();
+        const openAngle = THREE.MathUtils.degToRad(100);
+        const anticlockwise = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), openAngle);
+        const openQuat = closedQuat.clone().multiply(anticlockwise);
+        const it = add({
+          kind: 'hinge',
+          label: 'SM_Rectifier Door',
+          rectifierRoot: rectifier,
+          rectifierDoor: door,
+          pivot,
+          closedQuat,
+          openQuat,
+          t: 0,
+          target: 0
+        });
+        door.traverse((o) => {
+          if (o.isMesh) o.userData.interact = it;
+        });
+        console.info('[SM_Rectifier] Hinged door registered:', {
+          rectifier: rectifier.name,
+          door: door.name,
+          pivot: pivot.name || 'SM_Door origin',
+          direction: 'anticlockwise 100°'
         });
       });
 
