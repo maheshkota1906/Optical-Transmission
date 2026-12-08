@@ -2146,7 +2146,15 @@
       try {
         this.showLoading('Loading ' + roomNames[key], 'Downloading optimized 3D room...');
         const replacementUrl = new URL(replacementPath, location.href);
-        const assetCandidates = [replacementUrl.href, 'https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/' + replacementPath];
+        const encodedAssetPath = replacementPath.split('/').map(encodeURIComponent).join('/');
+        // Prefer the repository CDN for the large GLB, then fall back to GitHub Raw
+        // and finally the Vercel-hosted copy. This avoids relying on Vercel's asset
+        // upload when a large static model is omitted from a deployment.
+        const assetCandidates = [
+          'https://cdn.jsdelivr.net/gh/maheshkota1906/Optical-Transmission@main/' + encodedAssetPath,
+          'https://raw.githubusercontent.com/maheshkota1906/Optical-Transmission/main/' + encodedAssetPath,
+          replacementUrl.href
+        ];
         let roomBuffer = null;
         let roomBasePath = new URL('.', replacementUrl).href;
         let lastAssetError = null;
@@ -2183,9 +2191,10 @@
           return this.currentLevel;
         }
       } catch (err) {
-        console.error('[Optical Transmission] Your ServerRoom GLB could not be loaded; refusing to show the old placeholder room.', err);
+        console.error('[Optical Transmission] ServerRoom GLB loading/setup failed. The original error is shown below.', err);
         this.hideLoading();
-        alert('Your ServerRoom GLB could not be loaded. Check the deployed file Assets/Rooms/ServerRoom_Optimized_Under25MB.glb and refresh. No placeholder room will be shown.');
+        const detail = err && err.message ? err.message : String(err || 'Unknown error');
+        alert('ServerRoom GLB could not be opened.\n\n' + detail + '\n\nThe loader tried the project CDN, GitHub Raw and the deployed Vercel asset. Check the browser console for the full error.');
         return null;
       }
       const level = new Level('sample-' + code.toLowerCase() + '-' + key, levelName);
