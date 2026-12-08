@@ -794,7 +794,7 @@ function findProcedureProduct(tokens) {
 function openProcedureEquipment(tokens) {
   const product=findProcedureProduct(tokens);
   if(!product){toast('No matching selectable equipment is loaded in the current 3D room.');return;}
-  sendProjectCommand('select',{id:product.id});
+  sendProjectCommand('select',{id:product.id,focus3d:true});
 }
 function startProcedurePlayback(fromStep=0,redraw=true){
   const proc=PROJECT_PROCEDURES[PROCEDURE_INDEX];if(!proc)return;
