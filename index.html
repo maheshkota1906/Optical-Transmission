@@ -2803,7 +2803,9 @@
       // All four SM_MCB instances share one circuit-breaker description.
       const rectifierChildSpecs = [
         { match: /^smmcb\d*$/, id: 'rectifier-mcb', name: 'Circuit Breaker', category: 'Power Equipment', description: 'Protects an individual DC distribution circuit and allows it to be safely isolated for maintenance.' },
-        { match: /^smrectifiermodules?\d*$/, id: 'rectifier-module', name: 'Rectifier Module', category: 'Power Equipment', description: 'Hot-swappable AC to DC converter module.' },
+        // Some exported rectifier modules are represented by a flat plane. Accept
+        // module group names as well as plane/mesh/surface suffixes.
+        { match: /^smrectifiermodules?(?:\d+)?(?:plane|mesh|surface)?$/i, id: 'rectifier-module', name: 'Rectifier Module', category: 'Power Equipment', description: 'Hot-swappable AC to DC converter module.' },
         { match: /^smbattery\d*$/, id: 'rectifier-battery', name: 'Huawei Lithium Battery', category: 'Power Equipment', description: 'Backup battery providing uninterrupted DC power during an AC outage.' }
       ];
       const rectifierRoots = [];
@@ -2821,7 +2823,30 @@
           const nodeKey = compactNodeName(node.name);
           const spec = rectifierChildSpecs.find((item) => item.match.test(nodeKey));
           if (!spec) return;
-          const instanceNumber = nodeKey.match(/\\d+$/)?.[0] || '';
+          // Keep the highest matching module root as one selectable component.
+          let matchingAncestor = false;
+          for (let parent = node.parent; parent && parent !== rectifierRoot; parent = parent.parent) {
+            if (spec.match.test(compactNodeName(parent.name))) { matchingAncestor = true; break; }
+          }
+          if (matchingAncestor) return;
+          const instanceNumber = nodeKey.match(/\d+/)?.[0] || '';
+          if (spec.id === 'rectifier-module') {
+            // The authored module is a flat plane; double-sided material makes it
+            // raycast-selectable from either side without changing its geometry.
+            node.traverse((part) => {
+              if (!part.isMesh || !part.material) return;
+              const doubleSide = (material) => {
+                if (!material || material.side === THREE.DoubleSide) return material;
+                const clone = material.clone();
+                clone.side = THREE.DoubleSide;
+                clone.needsUpdate = true;
+                return clone;
+              };
+              part.material = Array.isArray(part.material)
+                ? part.material.map(doubleSide)
+                : doubleSide(part.material);
+            });
+          }
           this.registerProduct(level, node, {
             id: spec.id + (instanceNumber ? '-' + instanceNumber : '-' + registeredRoots.size),
             name: spec.name + (spec.id === 'rectifier-mcb' ? ' ' + (instanceNumber || '01') : instanceNumber ? ' ' + instanceNumber : ''),
