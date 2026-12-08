@@ -53,9 +53,10 @@
       // A small in-scene control gives learners a visible alternative to the U key.
       const openButton = document.createElement('button');
       openButton.type = 'button';
-      openButton.textContent = '▦  PROJECT UI';
-      openButton.setAttribute('aria-label', 'Open Components and Procedures');
-      openButton.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:110;border:1px solid rgba(90,205,245,.8);border-radius:9px;background:linear-gradient(135deg,#0b4164,#087eaf);color:#fff;padding:11px 16px;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em;box-shadow:0 5px 18px rgba(0,0,0,.38);cursor:pointer;display:none';
+      openButton.textContent = '▦  OPEN PROJECT UI  ·  U';
+      openButton.setAttribute('aria-label', 'Open Components and Procedures. Keyboard shortcut: U');
+      openButton.title = 'Click to open Components and Procedures, or press U';
+      openButton.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:110;border:2px solid rgba(125,220,255,.95);border-radius:11px;background:linear-gradient(135deg,#0b4164,#087eaf);color:#fff;padding:14px 20px;font:800 14px Inter,Arial,sans-serif;letter-spacing:.045em;box-shadow:0 6px 22px rgba(0,0,0,.48);cursor:pointer;display:none';
       document.body.appendChild(openButton);
 
       let isOpen = false;
