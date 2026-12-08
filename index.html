@@ -521,6 +521,7 @@
         <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[10px] text-neutral-500 pt-2 border-t border-neutral-200">
           <span id="obj-sku" class="font-mono"></span><span id="obj-maker"></span><span id="obj-dims" class="font-mono"></span>
         </div>
+        <button id="rectifier-door-btn" type="button" class="hidden w-full py-2 px-3 bg-neutral-900 text-white font-medium text-xs rounded-lg items-center justify-center gap-2 hover:bg-neutral-700 transition" aria-label="Open rectifier door"><i class="fa-solid fa-door-open"></i><span id="rectifier-door-label">Open Rectifier Door</span></button>
         <button id="anim-btn" class="hidden w-full py-2 px-3 sel-chip font-medium text-xs rounded-lg items-center justify-center gap-1.5" aria-label="Play animation"><i id="anim-icon" class="fa-solid fa-play text-xs"></i><span id="anim-label">Play animation</span></button>
 
 
@@ -4278,6 +4279,33 @@
       return true;
     }
 
+    findSelectedRectifierDoorInteractive() {
+      const lv = this.currentLevel;
+      const selectedRoot = this.selectedProduct && this.selectedProduct.modelRoot;
+      if (!lv || !selectedRoot) return null;
+      let rectifier = null;
+      selectedRoot.traverse((node) => {
+        if (!rectifier && /^SM_Rectifier$/i.test(node.name || '')) rectifier = node;
+      });
+      if (rectifier && rectifier.userData.rectifierDoorInteractive) return rectifier.userData.rectifierDoorInteractive;
+      return lv.interactives.find((item) => item.kind === 'hinge' &&
+        item.rectifierRoot && (item.rectifierRoot === selectedRoot || item.rectifierRoot === rectifier)) || null;
+    }
+
+    toggleSelectedRectifierDoor() {
+      const item = this.findSelectedRectifierDoorInteractive();
+      if (!item) {
+        console.warn('[SM_Rectifier] Door interaction is not registered for the selected cabinet.');
+        return false;
+      }
+      this.setInteractive(item.idx, !item.target);
+      const label = document.getElementById('rectifier-door-label');
+      const button = document.getElementById('rectifier-door-btn');
+      if (label) label.textContent = item.target ? 'Close Rectifier Door' : 'Open Rectifier Door';
+      if (button) button.setAttribute('aria-label', item.target ? 'Close rectifier door' : 'Open rectifier door');
+      return true;
+    }
+
     toggleProductDoor() {
       const lv = this.currentLevel;
       if (!lv || !lv.interactives) return false;
@@ -4296,11 +4324,9 @@
         if (hovered && hovered.kind === 'hinge') it = hovered;
       }
 
-      // If the rectifier product is selected, its SM_Door can be toggled without
-      // requiring the crosshair to land precisely on the narrow door leaf.
+      // A selected rectifier can be toggled from its inspector button or E key.
       if (!it && this.selectedProduct && this.selectedProduct.modelRoot) {
-        const selectedRoot = this.selectedProduct.modelRoot;
-        it = lv.interactives.find((x) => x.kind === 'hinge' && x.rectifierRoot === selectedRoot) || null;
+        it = this.findSelectedRectifierDoorInteractive();
       }
 
       // Product_Door is intentionally NOT a selectable product. If the
@@ -4520,6 +4546,7 @@
         door.traverse((o) => {
           if (o.isMesh) o.userData.interact = it;
         });
+        rectifier.userData.rectifierDoorInteractive = it;
         console.info('[SM_Rectifier] Hinged door registered:', {
           rectifier: rectifier.name,
           door: door.name,
@@ -5073,6 +5100,7 @@
         prev: $('slide-prev'), next: $('slide-next'), hoverTag: $('hover-tag'), reticle: $('reticle')
       };
       document.getElementById('anim-btn').addEventListener('click', () => this.toggleAnim());
+      document.getElementById('rectifier-door-btn').addEventListener('click', () => this.toggleSelectedRectifierDoor());
       document.getElementById('stand-btn').addEventListener('click', () => this.standUp());
       this.mp = new Multiplayer(this); this.mp.bindUI();
       if (new URLSearchParams(location.search).get('room')) { $('start-page').style.display = 'none'; this._autoEnter = true; }   // invited: skip the start page, enter the live showroom when loaded
@@ -5121,6 +5149,18 @@
       $('obj-price').classList.toggle('hidden', !product.price);
       $('obj-sku').textContent = product.sku ? `SKU ${product.sku}` : '';
       $('obj-maker').textContent = product.manufacturer || '';
+      const isRectifierProduct = /^project-rectifier-cabinet$/i.test(String(product.id || '')) ||
+        /^SM_Rectifier$/i.test(String(product.modelRoot && product.modelRoot.name || ''));
+      const rectifierDoorButton = $('rectifier-door-btn');
+      if (rectifierDoorButton) {
+        rectifierDoorButton.classList.toggle('hidden', !isRectifierProduct);
+        rectifierDoorButton.classList.toggle('flex', isRectifierProduct);
+        const doorItem = isRectifierProduct ? this.findSelectedRectifierDoorInteractive() : null;
+        const doorLabel = $('rectifier-door-label');
+        if (doorLabel) doorLabel.textContent = doorItem && doorItem.target ? 'Close Rectifier Door' : 'Open Rectifier Door';
+        rectifierDoorButton.disabled = !doorItem;
+        rectifierDoorButton.classList.toggle('opacity-50', !doorItem);
+      }
       const d = product.intrinsicDimensions;
       this.initAnimUI(product);
       $('obj-dims').textContent = `${d.x.toFixed(2)} × ${d.y.toFixed(2)} × ${d.z.toFixed(2)} m`;
