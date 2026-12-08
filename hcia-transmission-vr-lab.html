@@ -1248,48 +1248,6 @@ function appGuide() {
   cards.forEach(([n,title,desc],i)=>{const x=MX+26,y=MY+78+i*150,w=MW-52;box(x,y,w,128,'#ffffff',12);rr(x,y,w,128,12);stroke(TH.line,1);Tx(n,x+24,y+40,22,'#087eaf',700);Tx(title,x+82,y+38,19,TH.ink,700);wrap(desc,w-130,15,500).slice(0,3).forEach((line,j)=>Tx(line,x+82,y+68+j*20,15,'#475569',500));});
 }
 
-
-  box(MX, MY, MW, MH, TH.paper, 14);
-  g.save(); rr(MX, MY, MW, 150, 14); g.clip();
-  const hero = g.createLinearGradient(MX, MY, MX + MW, MY + 150);
-  hero.addColorStop(0, '#08264f'); hero.addColorStop(0.58, '#075985'); hero.addColorStop(1, '#0284c7');
-  g.fillStyle = hero; g.fillRect(MX, MY, MW, 150);
-  brandArcs(g, MX + MW - 150, MY + 170, 120, 14, 0.38);
-  brandStripe(g, MX, MY + 146, MW, 4);
-  g.restore();
-  Tx('OPTICAL TRANSMISSION PROJECT', MX + 30, MY + 36, 13, '#EAC97F', 700);
-  Tx('Project Interactive Workspace', MX + 30, MY + 78, 30, '#ffffff', 700);
-  Tx('Explore network topology, WDM equipment, DCN management and optical fibre connectivity.', MX + 30, MY + 112, 16, '#D9F4FF', 500);
-
-  const modules = [
-    ['topo', 'Network Topology & Fibre Routes', 'Explore network elements, optical links, fibre paths and active alarms.', '#087eaf'],
-    ['racks', 'WDM / OTN Equipment', 'Inspect rack layouts, shelves, boards and equipment status.', '#0b78a5'],
-    ['nce', 'DCN & Network Management', 'Open NCE-T tools for network-element onboarding, configuration and monitoring.', '#2456a6'],
-    ['topo', 'ODF & Optical Fibre', 'Review optical connectivity and trace fibre routes in the topology workspace.', '#0f8b82'],
-    ['lct', 'Web LCT Configuration', 'Open the device-level interface for slot layout, board details and NE settings.', '#a87922'],
-    ['brief', 'Training & Project Guide', 'Review the project brief, lab scenarios and guided practice steps.', '#23804c']
-  ];
-  const gapX = 16, gapY = 16, cardW = (MW - 48 - gapX) / 2, cardH = 188;
-  modules.forEach(([app, title, desc, accent], i) => {
-    const col = i % 2, row = Math.floor(i / 2);
-    const x = MX + 24 + col * (cardW + gapX), y = MY + 174 + row * (cardH + gapY);
-    box(x, y, cardW, cardH, '#ffffff', 14, 7);
-    rr(x, y, cardW, cardH, 14); stroke(TH.line, 1);
-    g.fillStyle = accent; rr(x, y, 7, cardH, 3); g.fill();
-    Tx(String(i + 1).padStart(2, '0'), x + 24, y + 34, 13, accent, 700);
-    Tx(fit(title, cardW - 56, 19, 700), x + 24, y + 68, 19, TH.ink, 700);
-    wrap(desc, cardW - 56, 14, 500).slice(0, 2).forEach((line, j) => Tx(line, x + 24, y + 98 + j * 20, 14, '#475569', 500));
-    B(x + cardW - 194, y + cardH - 54, 170, 38, 'Open module  →', () => {
-      UI.app = app; UI.menu = null; UI.focus = null;
-      if (app === 'lct' || app === 'nce') { EXP.ne = null; UI.win = null; }
-      draw();
-    }, { bg: accent, size: 14, id: 'project-module-' + i, r: 9 });
-  });
-  const fy = MY + MH - 54;
-  Tx('PROJECT AREAS', MX + 28, fy, 12, '#64748b', 700);
-  Tx('AQ & HA sites  ·  WDM / OTN  ·  DCN  ·  ODF  ·  Optical fibre', MX + 28, fy + 22, 15, TH.ink, 600);
-}
-
 /* ---------- v2: Home (start screen) ---------- */
 const LAB_COL = ['#00BCFF', '#EAC97F', '#CE4F5A', '#0A5BAE', '#16a34a'];
 function appHome() {
