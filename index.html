@@ -3974,8 +3974,21 @@
         this.audioManager.speak(sp.narration || sp.description, { lang: sp._forceNarrationOnSelect ? 'ar' : sp.lang, audio: sp._forceNarrationOnSelect ? '' : sp.audio, force: !!sp._forceNarrationOnSelect });
       });
 
-      document.getElementById('close-inspector-btn').addEventListener('click', () => this.deselectProduct(true));
-      document.getElementById('deselect-obj-btn').addEventListener('click', () => this.deselectProduct(true));
+      document.getElementById('close-inspector-btn').addEventListener('click', () => {
+        this.deselectProduct(true);
+        // The close click is a user gesture: immediately recapture the pointer
+        // so desktop mouse-look resumes without requiring a second canvas click.
+        if (!this.isTouchCapableDevice && this.currentState === AppState.EXPLORE && this.pointerControls) {
+          this.pointerControls.lock();
+        }
+      });
+      document.getElementById('deselect-obj-btn').addEventListener('click', () => {
+        this.deselectProduct(true);
+        // Match the Close (X) behaviour when the learner presses Return.
+        if (!this.isTouchCapableDevice && this.currentState === AppState.EXPLORE && this.pointerControls) {
+          this.pointerControls.lock();
+        }
+      });
       
       document.getElementById('focus-obj-btn').addEventListener('click', () => {
         const sld = document.getElementById('focus-slider');
