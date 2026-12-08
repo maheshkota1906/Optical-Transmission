@@ -154,10 +154,21 @@
           if(!product||!product.modelRoot)return;
           if(app.currentState==='welcome'&&typeof app.setAppState==='function')app.setAppState('explore');
           app.selectObject(product.modelRoot, { source: 'project-ui' });
-          if(typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();
+          if (msg.focus3d) {
+            // Hide the floating workspace before moving the camera so the selected
+            // equipment is visible throughout the focus animation.
+            setOpen(false);
+            if(typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();
+          }
           return;
         }
-        if(msg.type==='focus'){if(app.selectedProduct&&typeof app.focusCameraOnProduct==='function')app.focusCameraOnProduct();return;}
+        if(msg.type==='focus'){
+          if(app.selectedProduct&&typeof app.focusCameraOnProduct==='function') {
+            setOpen(false);
+            app.focusCameraOnProduct();
+          }
+          return;
+        }
         if(msg.type==='deselect'){if(app.selectedProduct&&typeof app.deselectProduct==='function')app.deselectProduct(true);return;}
       };
       window.addEventListener('message',onLabMessage);
