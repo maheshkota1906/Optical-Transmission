@@ -18,7 +18,7 @@
       // interactive and avoids fragile canvas-texture/pointer-event forwarding.
       const panel = document.createElement('section');
       panel.id = 'hcia-floating-panel';
-      panel.setAttribute('aria-label', 'HCIA Transmission interactive interface');
+      panel.setAttribute('aria-label', 'Optical Transmission project controls');
       panel.style.cssText = [
         'position:fixed', 'right:clamp(12px,2vw,30px)', 'top:50%',
         'transform:translateY(-50%)', 'width:min(1080px,88vw)',
@@ -32,7 +32,7 @@
       const bar = document.createElement('div');
       bar.style.cssText = 'height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:linear-gradient(90deg,#082b4b,#0b4164);color:#eafaff;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em';
       const heading = document.createElement('span');
-      heading.textContent = 'HCIA TRANSMISSION · INTERACTIVE LAB';
+      heading.textContent = 'OPTICAL TRANSMISSION · PROJECT CONTROLS';
       const close = document.createElement('button');
       close.type = 'button';
       close.textContent = '✕  Close';
@@ -41,7 +41,7 @@
       bar.append(heading, close);
 
       const iframe = document.createElement('iframe');
-      iframe.title = 'HCIA Transmission interactive lab';
+      iframe.title = 'Optical Transmission project interactive workspace';
       iframe.src = EMBED_URL;
       iframe.allow = 'clipboard-read; clipboard-write';
       iframe.style.cssText = 'display:block;flex:1 1 auto;width:100%;height:calc(100% - 42px);min-height:0;border:0;background:#06183a';
@@ -51,7 +51,7 @@
       const toggle = document.createElement('button');
       toggle.id = 'hcia-floating-toggle';
       toggle.type = 'button';
-      toggle.textContent = 'Show HCIA Lab UI';
+      toggle.textContent = 'Show Project UI';
       toggle.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.style.cssText = 'position:fixed;right:18px;top:112px;z-index:121;padding:10px 15px;border:1px solid rgba(92,205,245,.65);border-radius:10px;background:rgba(5,28,55,.96);color:#eafaff;font:700 12px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32)';
@@ -61,7 +61,7 @@
       function setOpen(open) {
         isOpen = !!open;
         panel.style.display = isOpen ? 'flex' : 'none';
-        toggle.textContent = isOpen ? 'Hide HCIA Lab UI' : 'Show HCIA Lab UI';
+        toggle.textContent = isOpen ? 'Hide Project UI' : 'Show Project UI';
         toggle.setAttribute('aria-expanded', String(isOpen));
         if (isOpen && app.pointerControls && app.pointerControls.isLocked) {
           app.pointerControls.unlock();
