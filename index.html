@@ -509,7 +509,7 @@
           <h3 id="obj-name" class="font-semibold text-neutral-900 text-base leading-tight">Product</h3>
           <button id="close-inspector-btn" class="w-7 h-7 -mt-1 rounded-lg hover:bg-neutral-100 flex items-center justify-center text-neutral-500 hover:text-neutral-900 shrink-0" aria-label="Close"><i class="fa-solid fa-xmark text-sm"></i></button>
         </div>
-        <div class="flex items-center justify-between gap-2 mb-2"><label for="description-language" class="text-[10px] font-semibold text-neutral-500 uppercase tracking-wide">Description language</label><select id="description-language" class="st-select"><option value="en">English</option><option value="ar">العربية (Arabic)</option></select></div>
+        <div id="description-language-row" class="flex items-center justify-between gap-2 mb-2"><label for="description-language" class="text-[10px] font-semibold text-neutral-500 uppercase tracking-wide">Description language</label><select id="description-language" class="st-select"><option value="en">English</option><option value="ar">العربية (Arabic)</option></select></div>
         <p id="obj-description" class="text-xs text-neutral-600 leading-relaxed"></p>
         <div id="narration-status-card" class="hidden bg-neutral-100 border border-neutral-200 rounded-xl p-2.5 flex items-center gap-2.5">
           <button type="button" id="narration-replay-btn" class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-neutral-700 hover:bg-neutral-200" aria-label="Play audio description" title="Play audio description"><i class="fa-solid fa-volume-high"></i></button>
@@ -3178,8 +3178,18 @@
       this.atsDoorAnimation = [];
     }
 
-    selectObject(productRoot) {
-      if (!productRoot || (this.selectedProduct && this.selectedProduct.modelRoot === productRoot)) return;
+    selectObject(productRoot, options = {}) {
+      const selectedFromProjectUI = options && options.source === 'project-ui';
+      if (!productRoot) return;
+      if (this.selectedProduct && this.selectedProduct.modelRoot === productRoot) {
+        if (!selectedFromProjectUI && this.selectedProduct._projectUISelection) {
+          this.selectedProduct._projectUISelection = false;
+          this.updateInspectorUI(this.selectedProduct);
+          const current = this.selectedProduct;
+          if (current.narration || current.audio) this.audioManager.speak(current.narration, { lang: current.lang, audio: current.audio, force: !!current._forceNarrationOnSelect });
+        }
+        return;
+      }
 
       if (this.selectedProduct) {
         this.deselectProduct(true);
@@ -3392,6 +3402,7 @@
       product.narration = descriptionLanguage === 'ar' ? product.descriptionArabic : product.descriptionEnglish;
       product.lang = descriptionLanguage;
       product._forceNarrationOnSelect = false;
+      product._projectUISelection = selectedFromProjectUI;
       this.selectedProduct = product;
       // These named WDM subrack entries represent documentation/board plans,
       // not inspectable 3D board models. Hide only their inspector viewport.
@@ -3428,8 +3439,8 @@
       if (this.pointerControls && this.pointerControls.isLocked) this.pointerControls.unlock();
       this.setAppState(AppState.INSPECT);
 
-      // Trigger narration on selection; the generator's Arabic description must play even if global narration is muted.
-      if (product.narration || product.audio) {
+      // Project-UI selection is intentionally silent; direct 3D inspection retains descriptions and narration.
+      if (!selectedFromProjectUI && (product.narration || product.audio)) {
         this.audioManager.speak(product.narration, { lang: product.lang, audio: product.audio, force: !!product._forceNarrationOnSelect });
       }
     }
@@ -3887,15 +3898,15 @@
         sp.lang = language;
         this.updateInspectorUI(sp);
         if (this.audioManager) this.audioManager.stop();
-        if (this.audioManager && this.audioManager.enabled && sp.narration) this.audioManager.speak(sp.narration, { lang: language });
+        if (!sp._projectUISelection && this.audioManager && this.audioManager.enabled && sp.narration) this.audioManager.speak(sp.narration, { lang: language });
       });
 
       document.getElementById('narration-btn').addEventListener('click', () => {
         const on = this.audioManager.toggle();
-        const sp = this.selectedProduct; if (on && sp && (sp.narration || sp.audio)) this.audioManager.speak(sp.narration, { lang: sp.lang, audio: sp.audio, force: !!sp._forceNarrationOnSelect });
+        const sp = this.selectedProduct; if (on && sp && !sp._projectUISelection && (sp.narration || sp.audio)) this.audioManager.speak(sp.narration, { lang: sp.lang, audio: sp.audio, force: !!sp._forceNarrationOnSelect });
       });
       document.getElementById('narration-replay-btn').addEventListener('click', () => {
-        const sp = this.selectedProduct; if (!sp || !(sp.narration || sp.description)) return;
+        const sp = this.selectedProduct; if (!sp || sp._projectUISelection || !(sp.narration || sp.description)) return;
         if (sp._forceNarrationOnSelect) { this.settings.ttsVoice = 'arabic-ar'; this.saveSettings(); this.applySettings(); }
         this.audioManager.speak(sp.narration || sp.description, { lang: sp._forceNarrationOnSelect ? 'ar' : sp.lang, audio: sp._forceNarrationOnSelect ? '' : sp.audio, force: !!sp._forceNarrationOnSelect });
       });
@@ -4945,10 +4956,13 @@
       product.description = descriptionLanguage === 'ar' ? (product.descriptionArabic || product.description) : (product.descriptionEnglish || product.description);
       product.narration = descriptionLanguage === 'ar' ? (product.descriptionArabic || product.description) : (product.descriptionEnglish || product.description);
       product.lang = descriptionLanguage;
+      const projectUISelection = !!product._projectUISelection;
+      const descriptionRow = $('description-language-row');
+      if (descriptionRow) descriptionRow.classList.toggle('hidden', projectUISelection);
       $('obj-description').textContent = product.description;
-      $('obj-description').classList.toggle('hidden', !product.description);
+      $('obj-description').classList.toggle('hidden', projectUISelection || !product.description);
       const arabicGenerator = !!product._forceNarrationOnSelect;
-      $('narration-status-card').classList.toggle('hidden', !(arabicGenerator || product.narration || product.audio));
+      $('narration-status-card').classList.toggle('hidden', projectUISelection || !(arabicGenerator || product.narration || product.audio));
       $('narration-text-display').textContent = product.narration || product.description || '';
       $('narration-text-display').dir = product.lang === 'ar' || arabicGenerator ? 'rtl' : 'auto';
       $('narration-card-label').textContent = arabicGenerator ? 'الوصف الصوتي' : 'Audio Description';
