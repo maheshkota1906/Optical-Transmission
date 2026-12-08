@@ -3104,6 +3104,36 @@
       if (!runnerCounts.fiber) console.warn('[Walkthrough] Fiber Runner node was not found by its GLB name aliases.');
       if (!runnerCounts.lan) console.warn('[Walkthrough] LAN Runner node was not found by its GLB name aliases.');
 
+      // Collapse every rectifier-module registration into ONE component.
+      // This also removes legacy/config-driven entries such as Rectifier Module 01–07.
+      const rectifierModuleProducts = level.products.filter((product) =>
+        /^rectifier-module(?:-|$)/i.test(String(product.id || '')) ||
+        /rectifier\s+module/i.test(String(product.name || ''))
+      );
+      if (rectifierModuleProducts.length) {
+        const combinedPlane = rectifierModuleProducts.find((product) =>
+          compactNodeName(product.modelRoot && product.modelRoot.name) === 'smrectifermodules'
+        );
+        const canonicalModule = combinedPlane || rectifierModuleProducts.find((product) =>
+          String(product.id || '').toLowerCase() === 'rectifier-module'
+        ) || rectifierModuleProducts[0];
+        canonicalModule.id = 'rectifier-module';
+        canonicalModule.name = 'Rectifier Module';
+        canonicalModule.category = 'Power Equipment';
+        canonicalModule.description = 'The rectifier module assembly is represented by one combined front panel containing eight visible converter units. Together, these hot-swappable AC-to-DC modules convert the incoming AC supply into regulated -48 V DC power and share the telecom site load in parallel. The combined assembly provides capacity and redundancy: the remaining modules can continue supplying the DC bus when an individual unit is isolated for maintenance or replacement.';
+        canonicalModule.manufacturer = 'Huawei';
+        const duplicateRoots = new Set(rectifierModuleProducts.filter((product) => product !== canonicalModule).map((product) => product.modelRoot));
+        duplicateRoots.forEach((root) => {
+          if (!root || root === canonicalModule.modelRoot) return;
+          if (root.userData) {
+            root.userData.isSelectableRoot = false;
+            delete root.userData.product;
+          }
+        });
+        level.products = level.products.filter((product) => !rectifierModuleProducts.includes(product) || product === canonicalModule);
+        console.info('[Walkthrough] Consolidated', rectifierModuleProducts.length, 'rectifier module entries into one Rectifier Module component.');
+      }
+
       // Build the pick list for every registered product, including parent racks.
       // While collecting a parent's meshes, stop at nested selectable child roots so
       // child equipment remains independently selectable and is not swallowed by its parent.
