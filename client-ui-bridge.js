@@ -55,8 +55,20 @@
         isOpen = !!open;
         panel.style.display = isOpen ? 'flex' : 'none';
         panel.setAttribute('aria-hidden', String(!isOpen));
-        if (isOpen && app.pointerControls && app.pointerControls.isLocked) {
-          app.pointerControls.unlock();
+
+        // Cursor policy:
+        // - UI open: release pointer lock so the user can click UI controls.
+        // - UI closed while walking: restore pointer lock so the cursor is
+        //   hidden and mouse movement controls the player's view.
+        // - Component inspector: keep cursor available for the existing
+        //   inspector controls, exactly as the original walkthrough behaves.
+        if (app.pointerControls) {
+          if (isOpen && app.pointerControls.isLocked) {
+            app.pointerControls.unlock();
+          } else if (!isOpen && app.currentState === 'explore' &&
+                     !app.selectedProduct && !app.pointerControls.isLocked) {
+            app.pointerControls.lock();
+          }
         }
       }
 
