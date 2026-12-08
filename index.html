@@ -2926,9 +2926,14 @@
           description: 'Open overhead metallic cable tray for copper Ethernet management cables. Select this component to inspect its routing purpose and separation from optical fibers.'
         }
       ];
+      const runnerMeshBearingNodes = new Set();
+      model.traverse((node) => {
+        if (!node.isMesh) return;
+        for (let parent = node; parent && parent !== model; parent = parent.parent) runnerMeshBearingNodes.add(parent);
+      });
       const runnerCandidates = [];
       model.traverse((node) => {
-        if (!node || node.isCamera || node.isLight || !this.hasMesh(node)) return;
+        if (!node || node.isCamera || node.isLight || !runnerMeshBearingNodes.has(node)) return;
         const key = compactNodeName(node.name);
         const spec = runnerSpecs.find((item) => item.matches(key));
         if (!spec) return;
