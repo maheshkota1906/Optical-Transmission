@@ -2795,6 +2795,10 @@
         });
       }
 
+      // Shared helpers must be initialized before Rectifier, DCN, WDM and detector registration.
+      const compactNodeName = (name) => String(name || '').toLowerCase().replace(/[ _()\\-]+/g, '');
+      const registeredRoots = new Set(level.products.map((product) => product.modelRoot));
+
       // Register the rectifier's internal components as separate selectable products.
       // All four SM_MCB instances share one circuit-breaker description.
       const rectifierChildSpecs = [
@@ -2836,8 +2840,6 @@
         { key: 'server', id: 'dcn-server', name: 'Cisco UCS C240 Rack Server', category: 'DCN Equipment' },
         { key: 'router', id: 'dcn-router', name: 'Cisco Catalyst 8300 Series Edge Router', category: 'DCN Equipment' }
       ];
-      const compactNodeName = (name) => String(name || '').toLowerCase().replace(/[ _()\\-]+/g, '');
-      const registeredRoots = new Set(level.products.map((product) => product.modelRoot));
       model.traverse((rackNode) => {
         if (compactNodeName(rackNode.name) !== 'dcnrack42u') return;
         // Register the DCN rack itself as a selectable parent product.
